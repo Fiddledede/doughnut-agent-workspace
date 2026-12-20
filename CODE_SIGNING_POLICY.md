@@ -16,7 +16,7 @@ The following attribution applies once the project is accepted and signing is ac
 
 ## Release checks
 
-Before signing is enabled, every project member must use MFA on GitHub and SignPath. Releases are built from a version-matched `v<major>.<minor>.<patch>` tag on a GitHub-hosted Windows runner. The workflow runs the app checks and lint, submits the installer to SignPath, waits for manual approval, verifies the returned Authenticode signature, then generates update metadata from the signed installer before publishing it.
+Before signing is enabled, every project member must use MFA on GitHub and SignPath. Releases are built from a version-matched `v<major>.<minor>.<patch>` tag on a GitHub-hosted Windows runner. The workflow runs the app checks and lint, submits the installer to SignPath, waits for manual approval, verifies the returned Authenticode signature, then generates update metadata from the signed installer and stages the files in a GitHub release draft. The maintainer checks the signed installer and upgrade path before publishing the draft.
 
 ## Privacy
 

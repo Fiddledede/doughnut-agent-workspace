@@ -74,6 +74,7 @@ jobs:
         with:
           path: app/dist/Doughnut-Workspace-Setup-*.exe
           archive: false
+          retention-days: 1
           if-no-files-found: error
 
       - name: Submit installer to SignPath
@@ -105,7 +106,7 @@ jobs:
           if ($signature.SignerCertificate.Subject -cne $env:DOUGHNUT_SIGNPATH_PUBLISHER_NAME) { throw 'The signed installer publisher does not match the configured SignPath certificate subject.' }
           node dev/make-update-manifest.mjs $installer dist/latest.yml
 
-      - name: Publish signed release assets
+      - name: Stage signed assets in a draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -124,5 +125,5 @@ jobs:
           "@
           $notesPath = Join-Path $env:RUNNER_TEMP 'doughnut-release-notes.md'
           Set-Content -LiteralPath $notesPath -Value $notes -Encoding utf8
-          gh release create $tag $installer $blockmap $manifest --verify-tag --title "Doughnut Workspace $version" --notes-file $notesPath --repo $repo
-          if ($LASTEXITCODE -ne 0) { throw 'GitHub release publishing failed.' }
+          gh release create $tag $installer $blockmap $manifest --verify-tag --draft --title "Doughnut Workspace $version" --notes-file $notesPath --repo $repo
+          if ($LASTEXITCODE -ne 0) { throw 'GitHub release draft creation failed.' }
