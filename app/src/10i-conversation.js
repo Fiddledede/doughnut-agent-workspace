@@ -69,7 +69,10 @@ function convNode(e, it, who, label) {
       if (acts.childElementCount) n.prepend(acts);
     }
   } else { n = el('div', 'cvnotice' + (it.what === 'problem' ? ' problem' : ''), it.text); }
-  n.classList.add('cvnew'); n.addEventListener('animationend', () => n.classList.remove('cvnew'), { once: true });   // only a new message fades in, not every redraw
+  if (!state.settings.calm && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    n.classList.add('cvnew');
+    n.addEventListener('animationend', () => n.classList.remove('cvnew'), { once: true });
+  }
   e.nodes.set(key, n); return [key, n];
 }
 // A run of steps, folded into one line: "4 steps: read 2, changed 1, ran 1". Open shows each step in plain words.
@@ -138,9 +141,15 @@ function convAskCard(s, a) {
   if (a.note) c.append(el('small', '', a.note));
   const drain = el('div', 'cvdrain'), bar = el('i'); drain.append(bar); drain.title = 'Time left to answer here. After that, answer in its terminal.';
   c.append(btns, drain);
-  const left = Math.max(0, a.until - Date.now()), all = Math.max(1, a.until - a.at);
-  bar.style.width = (left / all * 100) + '%';
-  setTimeout(() => { bar.style.transition = `width ${left}ms linear`; bar.style.width = '0%'; }, 50);   // one slow glide, no ticking
+  // Derive progress from the deadline even when Windows disables CSS transitions.
+  const all = Math.max(1, a.until - a.at);
+  const progress = () => {
+    if (a.expired || !CONV_ASKS.has(a.id)) return;
+    const left = Math.max(0, a.until - Date.now());
+    bar.style.width = (left / all * 100) + '%';
+    if (left) setTimeout(progress, Math.min(left, 1000));
+  };
+  progress();
   a.node = c; if (a.expired) convAskExpire(a);
   return c;
 }

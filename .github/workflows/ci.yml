@@ -35,4 +35,4 @@ jobs:
         run: npm run lint
 
       - name: Run app checks
-        run: npm test
+        run: ./dev/ci-windows.ps1
