@@ -1,0 +1,3 @@
+# Claude Code SessionStart/compact hook. Its stdout is added to the agent's context after compaction.
+# Keep this as a short reminder; it must not inspect files or change the user's running work.
+Write-Output 'Your previous task continues after context compaction. Read the latest request and the compacted summary, then resume at the next unfinished step without saying Ready or stopping. Check whether commands, scripts, servers, or jobs from the previous turn are still running and inspect their output or logs before starting anything again. Do not duplicate, stop, or overwrite work that is still in progress. If you are blocked on the person, ask the specific question in the app conversation.'

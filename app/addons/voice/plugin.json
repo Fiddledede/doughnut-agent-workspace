@@ -1,0 +1,11 @@
+{
+  "id": "voice",
+  "name": "Voice",
+  "version": "1.0.2",
+  "author": "Doughnut Workspace",
+  "licence": "MIT",
+  "tier": "power",
+  "description": "Talk to agents, hear their replies, and transcribe sound and video files. Free and offline: what you say never leaves this PC. Speech to text by sherpa-onnx (Apache-2.0), downloaded when you pick a model; reading aloud uses Windows' own voices.",
+  "adds": ["settings-tab", "message-box", "reply", "file-action", "screen", "data"],
+  "powers": ["microphone", "download", "run-programs"]
+}

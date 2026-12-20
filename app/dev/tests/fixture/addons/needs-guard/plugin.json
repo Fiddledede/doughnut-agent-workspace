@@ -1,0 +1,1 @@
+{ "id": "needs-guard", "name": "Needs guard tools", "version": "1.0.0", "author": "Test", "licence": "MIT", "tier": "power", "description": "Test add-on: starts after Guard tools.", "adds": ["tool"], "needs": ["guard-tools"], "powers": [] }

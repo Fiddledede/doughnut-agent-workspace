@@ -1,0 +1,1 @@
+{ "id": "sunset-theme", "name": "Sunset theme", "version": "1.0.0", "author": "Test", "licence": "CC0", "tier": "content", "description": "Test add-on: a warm orange theme.", "adds": ["theme"], "powers": [] }

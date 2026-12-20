@@ -1,0 +1,49 @@
+{
+  "id": "codex",
+  "name": "Codex",
+  "order": 2,
+  "cmd": "codex",
+  "shiftEnter": "esc-enter",
+  "letter": "X",
+  "cost": "free tier",
+  "install": "npm install -g @openai/codex",
+  "about": "OpenAI's coding agent. Check OpenAI's docs for current sign-in options.",
+  "checked": "codex --help 0.163, 2026-10-16; internet on edits and auto tested with codex exec 0.164.0, 2026-10-27; windows.sandbox=elevated added 2026-11-07 (codex exec 0.165.0: without it and with no personal config, Codex falls back to read-only and refuses --add-dir)",
+  "trust": {
+    "ask": "--sandbox read-only --ask-for-approval on-request -c check_for_update_on_startup=false",
+    "edits": "--sandbox workspace-write --ask-for-approval on-request -c sandbox_workspace_write.network_access=true -c windows.sandbox=elevated -c check_for_update_on_startup=false",
+    "auto": "--approve-for-me -c sandbox_workspace_write.network_access=true -c windows.sandbox=elevated -c check_for_update_on_startup=false",
+    "bypass": "--dangerously-bypass-approvals-and-sandbox -c check_for_update_on_startup=false"
+  },
+  "workDirs": "--add-dir {dir}",
+  "code": { "args": "-c \"developer_instructions='{pointer}'\"", "checked": "codex exec on the test machine, 2026-11-24: started in a code folder with Auto's flags and Agent files added, it read the rules file the pointer named and followed it (in exec's default read-only mode it could not read outside the folder)" },
+  "workDirsSkip": [
+    "ask"
+  ],
+  "workDirsChecked": "codex 0.165.0 in a real terminal, 2026-11-12: with --sandbox read-only, --add-dir stops it at once (\"Error adding directories ... do not allow additional writable roots\"); without --add-dir it starts",
+  "startPrompt": "{text}",
+  "signedIn": "login status",
+  "signedInChecked": "codex login status 0.165.0, 2026-11-07: prints Not logged in and ends with code 1 when signed out",
+  "rules": "AGENTS.md",
+  "notices": "codex",
+  "mcp": {
+    "flags": "codex"
+  },
+  "skills": ".agents/skills",
+  "sharedSkills": true,
+  "resume": {
+    "open": "resume {id}",
+    "last": "resume --last",
+    "find": "codex",
+    "list": "codex"
+  },
+  "local": {
+    "flags": "--oss --local-provider ollama -m {model}",
+    "cloud": "OpenAI's models (your plan)",
+    "checked": "codex 0.169.1, 2026-11-18: exec --oss --local-provider ollama -m qwen3.5:4b read a file and answered, also with an empty CODEX_HOME (not signed in); with the maintainer's own Codex setup its request was 33,264 tokens, so the engine needs 64K of context"
+  },
+  "update": "codex update",
+  "latest": {
+    "npm": "@openai/codex"
+  }
+}

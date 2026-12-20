@@ -1,0 +1,11 @@
+{
+  "id": "search",
+  "name": "Search",
+  "version": "1.0.0",
+  "author": "Doughnut Workspace",
+  "licence": "MIT",
+  "tier": "built-in",
+  "description": "The find tool for agents: every place a word or file name appears in cards, pages and assets. Runs in its own helper, so it can never freeze the app.",
+  "adds": ["tool"],
+  "powers": ["read-workspace"]
+}

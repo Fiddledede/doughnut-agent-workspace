@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "doughnut": {
+      "command": "<APP>\\node_modules\\electron\\dist\\electron.exe",
+      "args": [
+        "<APP>\\mcp\\doughnut-mcp.js"
+      ],
+      "env": {
+        "ELECTRON_RUN_AS_NODE": "1",
+        "DOUGHNUT_CONNECT": "<WORKSPACE>\\mcp-connection.json"
+      }
+    }
+  }
+}

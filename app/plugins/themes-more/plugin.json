@@ -1,0 +1,14 @@
+{
+  "id": "themes-more",
+  "name": "More themes",
+  "version": "1.0.0",
+  "author": "Doughnut Workspace",
+  "licence": "MIT",
+  "tier": "built-in",
+  "description": "Four more colour themes: Obsidian, Violet, Canopy and Matcha. Off until you switch it on.",
+  "adds": [
+    "theme"
+  ],
+  "powers": [],
+  "startsOff": true
+}

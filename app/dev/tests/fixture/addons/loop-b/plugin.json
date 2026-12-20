@@ -1,0 +1,1 @@
+{ "id": "loop-b", "name": "Loop B", "version": "1.0.0", "author": "Test", "licence": "MIT", "tier": "power", "description": "Test add-on: needs Loop A, which needs it.", "adds": ["tool"], "needs": ["loop-a"], "powers": [] }

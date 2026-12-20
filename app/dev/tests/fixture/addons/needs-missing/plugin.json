@@ -1,0 +1,1 @@
+{ "id": "needs-missing", "name": "Needs a missing add-on", "version": "1.0.0", "author": "Test", "licence": "MIT", "tier": "power", "description": "Test add-on: needs one that is not installed.", "adds": ["tool"], "needs": ["nope"], "powers": [] }

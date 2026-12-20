@@ -1,0 +1,11 @@
+{
+  "id": "agent-opencode",
+  "name": "OpenCode",
+  "version": "1.0.0",
+  "author": "Doughnut Workspace",
+  "licence": "MIT",
+  "tier": "built-in",
+  "description": "OpenCode (open source) as an agent in the app: how to start it, its trust levels, its tools and resuming the latest conversation. Switching it off hides it from the agent chooser.",
+  "adds": ["agent"],
+  "powers": []
+}

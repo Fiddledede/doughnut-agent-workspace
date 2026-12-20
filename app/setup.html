@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'">
+<title>Doughnut Workspace</title>
+<style>
+  /* The installed program's first start (feature area, the maintainer 2026-11-17, mock-up [design reference removed]):
+     four steps (the look on its own since step 14, stage 3), each with its answer already picked, so Next is always fine. Painted by the app's colour builder
+     (src/08a-colour.js) in the look chosen on the last step; Midnight until then. */
+  @font-face { font-family: "Inter"; src: url("fonts/inter/InterVariable.woff2") format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Young Serif"; src: url("fonts/young-serif/YoungSerif-Regular.ttf") format("truetype"); }
+  :root { color-scheme: dark; --bg:#101216; --panel:#14151a; --card:#181a1e; --raised:#202228; --line:#2a2c30; --field:#0c0d10; --text:#e8e6ea; --muted:#8b8a93;
+    --accent:hsl(345 42% 85%); --accent-ink:hsl(345 45% 76%); --accent-dark:hsl(345 30% 14%); --bad:#e58a8a; --warn:#e6b866; --ok:#7fc8a0; --a3:#2a1d22; --a7:#7a4a58; --n8:#55575d; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body { background: var(--bg); color: var(--text); font: 14px/1.5 "Inter", "Segoe UI", sans-serif; border: 1px solid var(--line); display: grid; grid-template-columns: 220px minmax(0, 1fr); -webkit-app-region: drag; user-select: none; }
+  body.one { grid-template-columns: minmax(0, 1fr); }
+  body.one .side { display: none; }
+  /* the window has no frame, so the side panel and headings drag it; the main area must not (a drag area takes the mouse: its
+     scroll wheel and scrollbar did nothing in a regression test) */
+  button, input, select, .path, a, main { -webkit-app-region: no-drag; }
+  main h1 { -webkit-app-region: drag; }
+  .side { background: var(--panel); border-right: 1px solid var(--line); padding: 26px 18px 18px; display: flex; flex-direction: column; gap: 18px; }
+  .side img { width: 46px; height: 46px; filter: drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 40%, transparent)); }
+  .steps { display: flex; flex-direction: column; gap: 4px; }
+  .steps button { display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 7px 8px; border-radius: 6px; color: var(--muted); text-align: left; font: inherit; cursor: pointer; }
+  .steps button[aria-current="step"] { background: var(--a3); color: var(--text); font-weight: 600; }
+  .steps button:disabled { cursor: default; }
+  .steps .n { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--n8); display: grid; place-items: center; font-size: 11px; font-weight: 700; flex: none; }
+  .steps button[aria-current="step"] .n { border-color: var(--accent); background: var(--accent); color: var(--accent-dark); }
+  .steps button.done .n { border-color: var(--ok); color: var(--ok); }
+  .side .foot { margin-top: auto; color: var(--muted); font-size: 12px; }
+  main { padding: 32px 38px 18px; display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow-y: auto; }
+  body.one main { padding: 26px 28px 16px; }
+  h1 { font: 400 30px/1.15 "Young Serif", Georgia, serif; margin: 0; }
+  body.one h1 { font: 600 19px/1.3 "Inter", "Segoe UI", sans-serif; }
+  .lead { color: var(--muted); max-width: 62ch; margin: 0; }
+  .note { display: flex; align-items: center; gap: 8px; max-width: 620px; padding: 10px 12px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 12%, var(--card)); border: 1px solid var(--a7); font-weight: 600; }
+  .note::before { content: "i"; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--accent-ink); color: var(--accent-ink); display: grid; place-items: center; font: 700 10px/1 "Inter", sans-serif; flex: none; }
+  .pick { display: flex; gap: 8px; align-items: center; }
+  .path { flex: 1; min-width: 0; background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; text-align: left; user-select: text; font: 13px Consolas, monospace; }
+  .path bdi { direction: ltr; }
+  .facts { display: flex; flex-direction: column; gap: 6px; color: var(--muted); margin: 0; padding: 0; list-style: none; }
+  .facts li::before { content: "✓"; color: var(--ok); margin-right: 8px; }
+  button.b { font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 14px; cursor: pointer; }
+  button.b:hover { border-color: var(--accent-ink); }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+  button.primary { background: var(--accent); color: var(--accent-dark); border-color: transparent; font-weight: 600; }
+  button.link { border: 0; background: none; color: var(--accent-ink); text-decoration: underline; padding: 0; font: inherit; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  .err { color: var(--bad); font-size: 13px; min-height: 20px; }
+  .caution { color: var(--warn); font-size: 12px; transition: font-size .25s ease-out; }
+  .f2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; max-width: 620px; }
+  .f2 label, .f2 .lab { display: flex; flex-direction: column; gap: 5px; font-weight: 600; }
+  .f2 .full { grid-column: 1 / -1; }
+  .f2 .hint { color: var(--muted); font-size: 12px; font-weight: 400; }
+  input[type=text], select { height: 32px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); padding: 0 10px; color: var(--text); font: inherit; font-weight: 400; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; align-self: flex-start; }
+  .seg button { border: 0; background: none; padding: 5px 12px; color: var(--muted); font: inherit; font-weight: 400; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed="true"] { background: var(--a3); color: var(--text); font-weight: 600; }
+  .agents { display: flex; flex-direction: column; gap: 8px; max-width: 640px; }
+  .ag { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+  .ag.first { border-color: var(--a7); }
+  .ag b { display: block; } .ag .s { color: var(--muted); font-size: 12px; }
+  .pill { font-size: 12px; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .pill.ok { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); } .pill.no { background: var(--raised); color: var(--muted); }
+  .looks { display: flex; gap: 8px; flex-wrap: wrap; }
+  .looks button { width: 92px; border: 1px solid var(--line); border-radius: 8px; padding: 4px; background: var(--card); color: var(--text); font: 12px "Inter", sans-serif; display: flex; flex-direction: column; gap: 4px; cursor: pointer; }
+  .looks button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .looks i { display: block; height: 34px; border-radius: 5px; }
+  /* step 4: the looks fill the page, each a small picture of the app in it (a regression test) */
+  .looks.big { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .looks.big button { width: auto; padding: 6px; gap: 6px; font-size: 13px; }
+  .mini { display: grid; grid-template-columns: 26% 1fr; height: 158px; border-radius: 5px; overflow: hidden; border: 1px solid rgb(128 128 128 / .25); }
+  .mini .ms { padding: 10px 8px; display: flex; flex-direction: column; gap: 6px; }
+  .mini .mm { padding: 14px 12px; display: flex; flex-direction: column; gap: 9px; align-items: flex-start; }
+  .mini b, .mini s { display: block; height: 6px; border-radius: 3px; text-decoration: none; }
+  .mini .mb { height: 14px; width: 42%; border-radius: 4px; margin-top: auto; }
+  .nav { margin-top: auto; display: flex; gap: 8px; align-items: center; padding-top: 12px; border-top: 1px solid var(--line); }
+  .nav .sp { flex: 1; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <aside class="side">
+    <img src="build/icon.png" alt="">
+    <nav class="steps" id="steps" aria-label="First start"></nav>
+    <div class="foot" id="stepfoot"></div>
+  </aside>
+  <main id="main" aria-live="polite"></main>
+<script src="src/08a-colour.js"></script>
+<script src="src/15b-regions.js"></script>
+<script>
+  // The six built-in looks, as their seeds (must match plugins/themes-standard and Midnight in src/09-themes.js: the test kit checks)
+  const LOOKS = [
+    ['midnight', 'Midnight', { bg: '#101216', text: '#e8e6ea', muted: '#8b8a93', accent: 'hsl(345 42% 85%)', second: 'hsl(265 35% 76%)', ok: '#7fc8a0', warn: '#e6b866', bad: '#e58a8a', dot: '#f2c94c' }],
+    ['ink', 'Ink', { bg: '#0d1424', text: '#eef0f5', muted: '#a3adbf', accent: '#e8b84b', second: '#7fa8dc' }],
+    ['ember', 'Ember', { bg: '#1a2223', text: '#eef1f2', muted: '#a2adaf', accent: '#f07a3e', second: '#8fb8c4' }],
+    ['stone', 'Stone', { bg: '#d3cdc0', text: '#2b2822', muted: '#544c3f', accent: 'hsl(14 45% 38%)', second: 'hsl(100 25% 28%)', ok: '#3d6f48', warn: '#85590a', bad: '#9c3a2b', dot: '#e08a00' }],
+    ['arctic', 'Arctic', { bg: '#dde4eb', text: '#18212c', muted: '#46566a', accent: '#2b6fae', second: '#00897d', dot: '#d97706' }],
+    ['high-contrast', 'High contrast', { bg: '#050505', text: '#ffffff', muted: '#d6d6d6', accent: '#ffd60a', second: '#5ec8ff', ok: '#5ee08f', warn: '#ffc53d', bad: '#ff8a80', dot: '#ffd60a' }, true]
+  ];
+  const STEPS = ['Where your work lives', 'About you', 'Your agents', 'A look'];
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const lang = (navigator.language || '').split('-')[1] || '';
+  const S = { step: 0, folder: '', missing: false, strikes: 0, err: '', agents: null, npm: true, local: null, install: new Set(),
+    prefs: { userName: '', userPronouns: '', userCountry: COUNTRIES.some((c) => c[0] === lang.toUpperCase()) ? lang.toUpperCase() : '', userExperience: 'new', userBudget: 'free', theme: 'midnight' } };
+  const COSTS = { free: 'Free', 'free tier': 'Free tier (may change)', paid: 'Paid' };
+  // a look's small picture of the app: a side panel, lines of text, a second-colour mark and an accent button, in its own colours
+  const mini = (s) => { const muted = s.muted || s.text;
+    return `<span class="mini" style="background:${s.bg}"><span class="ms" style="background:color-mix(in srgb, ${s.text} 6%, ${s.bg})"><b style="background:${s.accent};width:70%"></b><s style="background:${muted};opacity:.5;width:85%"></s><s style="background:${muted};opacity:.5;width:60%"></s></span>`
+      + `<span class="mm"><b style="background:${s.text};width:60%;opacity:.85"></b><s style="background:${muted};opacity:.6;width:90%"></s><s style="background:${muted};opacity:.6;width:75%"></s><s style="background:${s.second};width:35%"></s><span class="mb" style="background:${s.accent}"></span></span></span>`; };
+  const gbs = (n) =>(n / 1e9).toFixed(1) + ' GB';   // downloads, as Ollama and the Local AI shelf show them
+  const WHY = { opencode: 'Recommended to start: good at whole small jobs on its own.', codex: 'Needs a free OpenAI account.', claude: 'Needs a Claude plan. The strongest for big jobs.', antigravity: 'Needs a Google account.' };
+
+  function paintLook(id) {   // the window takes the look being picked
+    const l = LOOKS.find((x) => x[0] === id) || LOOKS[0];
+    try { const v = COLOUR.build(l[2], null, !!l[3]).vars; for (const [k, val] of Object.entries(v)) document.documentElement.style.setProperty(k, val);
+      document.documentElement.style.colorScheme = COLOUR.modeOf(l[2].bg); } catch { /* keep Midnight */ }
+  }
+  function sideNav() {
+    $('steps').innerHTML = STEPS.map((n, i) => `<button type="button" data-step="${i}" ${i === S.step ? 'aria-current="step"' : ''} class="${i < S.step ? 'done' : ''}" ${i > S.step ? 'disabled' : ''}><span class="n">${i < S.step ? '✓' : i + 1}</span>${n}</button>`).join('');
+    $('stepfoot').textContent = `Step ${S.step + 1} of ${STEPS.length}. Each has its answer picked: Next is always fine.`;
+    $('steps').querySelectorAll('[data-step]').forEach((b) => b.onclick = () => { S.step = +b.dataset.step; S.err = ''; draw(); });
+  }
+  const seg = (key, opts) => `<span class="seg" role="group">${opts.map(([v, l]) => `<button type="button" data-k="${key}" data-v="${v}" aria-pressed="${S.prefs[key] === v}">${l}</button>`).join('')}</span>`;
+  function stepHtml() {
+    if (S.step === 0) {
+      if (S.missing) return `<h1>Your workspace folder could not be found</h1><p class="lead">If it is on a drive that is not connected, connect it and press Try again. Or choose another folder.</p>
+        <div class="pick"><div class="path" id="path" title="${esc(S.folder)}"><bdi>${esc(S.folder)}</bdi></div><button class="b" id="browse" type="button">Browse…</button></div>
+        <div class="err" id="err">${esc(S.err)}</div><div class="caution" id="caution">⚠︎ Caution: do not set this folder to Program Files.</div>
+        <div class="nav"><button class="b" id="quit" type="button">Quit</button><span class="sp"></span><button class="b primary" id="next" type="button">Try again</button></div>`;
+      return `<h1>Welcome to Doughnut Workspace</h1><p class="lead">Your projects, boards and pages live in one folder on this PC. Agents work in it with you.</p>
+        <div class="pick"><div class="path" id="path" title="${esc(S.folder)}"><bdi>${esc(S.folder)}</bdi></div><button class="b" id="browse" type="button">Change…</button></div>
+        <div class="err" id="err">${esc(S.err)}</div>
+        <ul class="facts"><li>Plain folders and files you can open, copy or back up yourself.</li><li>Nothing leaves this PC unless you or an agent sends it.</li><li>You can move it later in Settings &gt; Storage.</li></ul>
+        <div class="caution" id="caution">⚠︎ Caution: do not set this folder to Program Files.</div>
+        <div class="nav"><button class="b" id="quit" type="button">Quit</button><span class="sp"></span><button class="b primary" id="next" type="button">Next</button></div>`;
+    }
+    if (S.step === 1) {
+      const p = S.prefs, pr = ['He/Him', 'She/Her', 'They/Them'];
+      return `<h1>About you</h1><p class="lead">Agents read this before they start, so they work the way you like. Change it any time in Settings &gt; About you.</p>
+        <div class="note">All of these are optional.</div>
+        <div class="f2">
+          <label>What should agents call you?<input type="text" id="name" maxlength="60" placeholder="Your name" value="${esc(p.userName)}"></label>
+          <label>Pronouns<select id="pron"><option value="">Prefer not to say</option>${pr.map((x) => `<option ${p.userPronouns === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+          <label class="full">Country <span class="hint">Agents use its spelling, date style and time zone.</span><select id="country"><option value="">Prefer not to say</option>${COUNTRIES.map(([c, n]) => `<option value="${c}" ${p.userCountry === c ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+          <div class="lab full">Experience <span class="hint">How much agents explain.</span>${seg('userExperience', [['new', 'New to this'], ['some', 'Some'], ['expert', 'Experienced']])}</div>
+          <div class="lab full">Costs <span class="hint">Agents always ask before anything that costs money.</span>${seg('userBudget', [['only', 'Free only'], ['free', 'Free first'], ['best', 'Best for the job']])}</div>
+        </div>
+        <div class="nav"><button class="b" id="back" type="button">Back</button><span class="sp"></span><button class="link" id="skip" type="button">Skip</button><button class="b primary" id="next" type="button">Next</button></div>`;
+    }
+    if (S.step === 3) {
+      return `<h1>A look</h1><p class="lead">How the app looks. Change it any time in Settings &gt; Themes, or make your own there.</p>
+        <div class="looks big">${LOOKS.map(([id, n, s]) => `<button type="button" data-look="${id}" aria-pressed="${S.prefs.theme === id}">${mini(s)}${n}</button>`).join('')}</div>
+        <div class="err" id="err">${esc(S.err)}</div>
+        <div class="nav"><button class="b" id="back" type="button">Back</button><span class="sp"></span><button class="b primary" id="next" type="button">Open Doughnut Workspace</button></div>`;
+    }
+    const a = S.agents || [], found = a.filter((x) => x.found), none = !found.length;
+    // Install… once picked reads "Chosen" with a tick, and the line under it says when (the maintainer, 2026-11-18); pressing it again undoes it
+    const instBtn = (id, picked) => `<button class="b ${picked ? 'primary' : ''}" type="button" data-inst="${id}" aria-pressed="${picked}" title="${picked ? 'Press again to undo' : ''}">${picked ? '✓ Chosen' : 'Install…'}</button>`;
+    const when = (picked) => (picked ? ' Installs when the app opens.' : '');
+    const row = (x) => {
+      const npmMissing = x.npm && !S.npm, picked = S.install.has(x.id);
+      const right = x.found ? '<span class="pill ok">Found</span>'
+        : npmMissing ? '<span class="pill no">Needs Node.js first</span>'
+          : x.install ? instBtn(x.id, picked) : '<span class="pill no">Not found</span>';
+      return `<div class="ag ${none && x.first ? 'first' : ''}"><span><b>${esc(x.name)}</b><span class="s">${COSTS[x.cost] || ''}${WHY[x.id] && !x.found ? '. ' + WHY[x.id] : ''}${when(picked && !x.found)}</span></span>${right}</div>`;
+    };
+    // the local agent (feature area): only when this PC's graphics card can run a model, with the model picked for it
+    // (main/workspace.js, localOffer); it brings OpenCode too when it is not here yet
+    const L = S.local, oc = a.find((x) => x.id === 'opencode');
+    const localRow = () => {
+      const picked = S.install.has('local-ai'), needOc = oc && !oc.found, blocked = needOc && oc.npm && !S.npm;
+      const gets = [!L.engineFound && 'Ollama', esc(L.title), needOc && 'OpenCode'].filter(Boolean), list = gets.length > 1 ? gets.slice(0, -1).join(', ') + ' and ' + gets[gets.length - 1] : gets[0];
+      return `<div class="ag"><span><b>OpenCode on this PC</b><span class="s">Free forever, private, no account: runs on your ${esc(L.gpu)}. Weaker than online agents at long jobs. Downloads ${gbs(L.bytes)}: ${list}.${when(picked)}</span></span>${blocked ? '<span class="pill no">Needs Node.js first</span>' : instBtn('local-ai', picked)}</div>`;
+    };
+    const order = none ? [...a].sort((x, y) => (y.first ? 1 : 0) - (x.first ? 1 : 0)) : a;
+    const rows = order.map(row); if (L && oc) rows.splice(order.indexOf(oc) + 1, 0, localRow());
+    return `<h1>Your agents</h1>${S.agents === null ? '<p class="lead">Looking for agents on this PC…</p>'
+      : none ? `<p class="lead">No agents were found on this PC yet. An agent is the AI helper that works in your projects with you; you need at least one. These are good ones to start with:</p>
+        <div class="note">Install… asks you first and runs in a tab you can watch, once the app opens. You can also skip this and add one later in Settings &gt; Agents.</div>`
+        : '<p class="lead">The app found these on this PC. You can add others any time in Settings &gt; Agents.</p>'}
+      <div class="agents">${rows.join('')}</div>
+      ${!S.npm && a.some((x) => x.npm && !x.found) ? '<p class="lead" style="font-size:12px">Codex and OpenCode install with Node.js (free, nodejs.org). Install it first, then add them in Settings &gt; Agents.</p>' : ''}
+      <div class="nav"><button class="b" id="back" type="button">Back</button><span class="sp"></span><button class="b primary" id="next" type="button">Next</button></div>`;
+  }
+  // Program Files picked this many times in a row: the caution grows, and a fourth try sends the app home (the maintainer's joke, kept)
+  const SIZES = [12, 15, 18, 21];
+  function grow() {
+    const n = $('caution'); if (!n) return; const size = SIZES[Math.min(S.strikes, 3)];
+    n.style.transition = 'none'; n.style.textTransform = S.strikes >= 3 ? 'uppercase' : ''; n.style.fontSize = size + 'px';
+    for (let s = size; s > 12 && n.getBoundingClientRect().height > parseFloat(getComputedStyle(n).lineHeight) * 1.5; s--) n.style.fontSize = (s - 1) + 'px';
+    const end = n.style.fontSize; n.style.fontSize = SIZES[Math.min(Math.max(S.strikes - 1, 0), 3)] + 'px'; void n.offsetHeight; n.style.transition = ''; n.style.fontSize = end;
+  }
+  function readAbout() {
+    if (!$('name')) return;
+    S.prefs.userName = $('name').value.trim(); S.prefs.userPronouns = $('pron').value; S.prefs.userCountry = $('country').value;
+  }
+  const busy = (on) => document.querySelectorAll('main button').forEach((b) => (b.disabled = on));
+  async function finish() {
+    busy(true);
+    if (S.install.has('local-ai') && S.local) { const n = $('next'); if (n) n.textContent = 'Getting Local AI…'; }
+    // the local agent needs OpenCode: installed first when it is not here yet (agents install before Local AI, 10k-agent-programs.js)
+    const inst = [...S.install].filter((x) => x !== 'local-ai'), local = S.install.has('local-ai') && S.local;
+    if (local) { const oc = (S.agents || []).find((x) => x.id === 'opencode'); if (oc && !oc.found && !inst.includes('opencode')) inst.push('opencode'); inst.push('local-ai'); }
+    const r = await setup.start({ folder: S.folder, prefs: { ...S.prefs, installAfter: inst, localModel: local ? S.local.model : '' } });
+    if (r && r.error) { busy(false); S.err = r.error; S.step = 0; draw(); }
+  }
+  function draw() {
+    document.body.classList.toggle('one', S.missing); if (!S.missing) sideNav();
+    $('main').innerHTML = stepHtml(); if (S.step === 0 && S.strikes) grow();
+    const on = (id, fn) => { const b = $(id); if (b) b.onclick = fn; };
+    on('quit', () => setup.quit());
+    on('back', () => { readAbout(); S.step--; S.err = ''; draw(); });
+    on('skip', () => { S.prefs.userName = ''; S.prefs.userPronouns = ''; S.step = 2; draw(); });
+    on('browse', async () => {
+      busy(true); S.err = '';
+      const r = await setup.browse(); busy(false);
+      if (r.programFiles) {
+        S.strikes++;
+        if (S.strikes > 3) { busy(true); $('err').textContent = 'Right, that\'s it, I\'m leaving.'; $('caution').textContent = '⚠︎ ...'; setTimeout(() => setup.quit(), 1600); return; }
+        S.err = S.strikes === 3 ? 'You\'re doing this on purpose, aren\'t you?' : r.error; draw();
+      } else if (r.error) { S.err = r.error; draw(); }
+      else if (r.folder) { S.folder = r.folder; if (S.strikes) S.strikes = 0; draw(); }
+    });
+    on('next', async () => {
+      if (S.step === 0) {
+        if (S.missing) return finish();
+        busy(true); const r = await setup.check(S.folder); busy(false);
+        if (!r.ok) { S.err = r.error; draw(); return; }
+        S.err = ''; S.step = 1; draw(); return;
+      }
+      if (S.step === 1) { readAbout(); S.step = 2; draw(); return; }
+      if (S.step === 2) { S.step = 3; draw(); return; }
+      finish();
+    });
+    document.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => { readAbout(); S.prefs[b.dataset.k] = b.dataset.v; draw(); });
+    document.querySelectorAll('[data-inst]').forEach((b) => b.onclick = () => { const id = b.dataset.inst; if (S.install.has(id)) S.install.delete(id); else S.install.add(id); draw(); });
+    document.querySelectorAll('[data-look]').forEach((b) => b.onclick = () => { S.prefs.theme = b.dataset.look; paintLook(S.prefs.theme); draw(); });
+    const first = document.querySelector('main input, main .primary'); if (first && S.step !== 2) first.focus();
+  }
+  setup.info().then((i) => {
+    S.folder = i.folder; S.missing = !!i.missing; draw();
+    if (!S.missing) setup.agents().then((r) => { S.agents = r.agents || []; S.npm = r.npm !== false; S.local = r.local || null; if (S.step === 2) draw(); }).catch(() => { S.agents = []; if (S.step === 2) draw(); });
+  });
+</script>
+</body>
+</html>

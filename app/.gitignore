@@ -1,0 +1,12 @@
+node_modules/
+dist/
+out/
+debug/
+*.log
+.DS_Store
+Thumbs.db
+/workspace/
+/Doughnut Add-ons/
+/Agent homes/
+/Doughnut Tools/
+/Doughnut Cache/

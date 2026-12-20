@@ -1,0 +1,11 @@
+{
+  "id": "web-chats",
+  "name": "Web chats",
+  "version": "1.0.0",
+  "author": "Doughnut Workspace",
+  "licence": "MIT",
+  "tier": "built-in",
+  "description": "Buttons that open Claude, ChatGPT and Gemini in your browser (in the agent chooser, Settings > About you and the Context menu). They are web chats, not agents: they cannot see your files.",
+  "adds": ["web-chat"],
+  "powers": []
+}

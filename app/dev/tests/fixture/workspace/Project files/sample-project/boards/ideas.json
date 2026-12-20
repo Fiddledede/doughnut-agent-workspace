@@ -1,0 +1,10 @@
+{
+  "title": "Ideas",
+  "type": "cards",
+  "created": 1790000002000,
+  "items": [
+    { "id": "card0note001", "created": 1790000002001, "edited": 1790000002001, "type": "note", "text": "Glaze should drip, not pour", "tags": ["glaze"] },
+    { "id": "card0link002", "created": 1790000002002, "edited": 1790000002002, "type": "link", "url": "https://www.blender.org/", "title": "blender.org", "thumb": "", "tags": [] },
+    { "id": "card0imag003", "created": 1790000002003, "edited": 1790000002003, "type": "image", "file": "sunrise.png", "w": 64, "h": 40, "tags": ["sky"] }
+  ]
+}

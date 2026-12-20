@@ -1,0 +1,39 @@
+{
+  "id": "goose",
+  "name": "Goose",
+  "order": 5,
+  "cmd": "goose",
+  "args": "session",
+  "promptArgs": "run --interactive",
+  "letter": "G",
+  "cost": "free",
+  "install": "$d = Join-Path $env:USERPROFILE '.local\\bin'; New-Item -ItemType Directory -Force $d | Out-Null; $z = Join-Path $env:TEMP 'goose-cli.zip'; $t = Join-Path $env:TEMP 'goose-cli'; Invoke-WebRequest 'https://github.com/aaif-goose/goose/releases/download/stable/goose-x86_64-pc-windows-msvc.zip' -OutFile $z -UseBasicParsing; Expand-Archive $z $t -Force; Copy-Item (Join-Path $t 'goose-package\\*') $d -Force; Remove-Item $z, $t -Recurse -Force; $p = [Environment]::GetEnvironmentVariable('Path', 'User'); if (($p -split ';') -notcontains $d) { [Environment]::SetEnvironmentVariable('Path', $p + ';' + $d, 'User') }",
+  "update": "goose update",
+  "about": "An open-source agent (Apache-2.0) from the Agentic AI Foundation, for code and general jobs. It has no account or models of its own: free with a model on this PC (Local AI), or online through a provider you set up with goose configure in its tab.",
+  "checked": "goose 1.60.2, 2026-11-24, on the test machine (docs/agents.md): goose --help, session --help and run --help; GOOSE_MODE auto, approve and smart_approve; a run on Gemma 4 12B through Local AI read AGENTS.md; --with-extension with quoted paths gave all of the app's tools, typed through cmd.exe; its terminal state codes (OSC 7501 working, done, blocked) seen in a real terminal; its sessions database read",
+  "trust": {
+    "ask": { "env": { "GOOSE_MODE": "approve" } },
+    "edits": { "env": { "GOOSE_MODE": "smart_approve" } },
+    "auto": { "env": { "GOOSE_MODE": "auto" } }
+  },
+  "env": {
+    "GOOSE_PATH_ROOT": "{home}",
+    "GOOSE_TELEMETRY_ENABLED": "false"
+  },
+  "startPrompt": "-t {text}",
+  "rules": "AGENTS.md",
+  "code": { "env": { "CONTEXT_FILE_NAMES": "[\"AGENTS.md\",\".goosehints\",\"{rulesFwd}\"]" }, "checked": "goose 1.60.2 on the test machine, 2026-11-24: started in a code folder with a full path in CONTEXT_FILE_NAMES, it followed a rule only that file held" },
+  "notices": "goose",
+  "mcp": { "flags": "goose" },
+  "resume": {
+    "open": "--resume --session-id {id}",
+    "last": "--resume",
+    "find": "goose",
+    "list": "goose"
+  },
+  "local": {
+    "env": { "GOOSE_PROVIDER": "ollama", "GOOSE_MODEL": "{model}", "OLLAMA_HOST": "http://{host}", "GOOSE_INPUT_LIMIT": "{context}" },
+    "cloud": "your own provider (goose configure in its tab)",
+    "checked": "goose 1.60.2, 2026-11-24: GOOSE_PROVIDER=ollama, GOOSE_MODEL and OLLAMA_HOST pointed it at the Local AI engine and it answered with Gemma 4 12B; GOOSE_INPUT_LIMIT is the context it asks for (Ollama's num_ctx, goose-docs.ai environment variables)"
+  }
+}

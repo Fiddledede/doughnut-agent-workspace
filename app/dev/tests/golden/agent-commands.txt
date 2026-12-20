@@ -1,0 +1,106 @@
+claude | name=Claude Code | cmd=claude | install=irm https://claude.ai/install.ps1 | iex | resumable=true | finds=false
+claude | ask->ask | new | claude --permission-mode default
+claude | ask->ask | new+id | claude --session-id 11111111-2222-4333-8444-555555555555 -n "UV practice" --permission-mode default
+claude | ask->ask | new+id no title | claude --session-id 11111111-2222-4333-8444-555555555555 --permission-mode default
+claude | ask->ask | resume | claude --resume 11111111-2222-4333-8444-555555555555 --permission-mode default
+claude | ask->ask | last | claude --permission-mode default
+claude | edits->edits | new | claude --permission-mode acceptEdits
+claude | edits->edits | new+id | claude --session-id 11111111-2222-4333-8444-555555555555 -n "UV practice" --permission-mode acceptEdits
+claude | edits->edits | new+id no title | claude --session-id 11111111-2222-4333-8444-555555555555 --permission-mode acceptEdits
+claude | edits->edits | resume | claude --resume 11111111-2222-4333-8444-555555555555 --permission-mode acceptEdits
+claude | edits->edits | last | claude --permission-mode acceptEdits
+claude | auto->auto | new | claude --permission-mode auto
+claude | auto->auto | new+id | claude --session-id 11111111-2222-4333-8444-555555555555 -n "UV practice" --permission-mode auto
+claude | auto->auto | new+id no title | claude --session-id 11111111-2222-4333-8444-555555555555 --permission-mode auto
+claude | auto->auto | resume | claude --resume 11111111-2222-4333-8444-555555555555 --permission-mode auto
+claude | auto->auto | last | claude --permission-mode auto
+claude | bypass->bypass | new | claude --permission-mode bypassPermissions
+claude | bypass->bypass | new+id | claude --session-id 11111111-2222-4333-8444-555555555555 -n "UV practice" --permission-mode bypassPermissions
+claude | bypass->bypass | new+id no title | claude --session-id 11111111-2222-4333-8444-555555555555 --permission-mode bypassPermissions
+claude | bypass->bypass | resume | claude --resume 11111111-2222-4333-8444-555555555555 --permission-mode bypassPermissions
+claude | bypass->bypass | last | claude --permission-mode bypassPermissions
+codex | name=Codex | cmd=codex | install=npm install -g @openai/codex | resumable=true | finds=true
+codex | ask->ask | new | codex --sandbox read-only --ask-for-approval on-request -c check_for_update_on_startup=false
+codex | ask->ask | new+id | codex --sandbox read-only --ask-for-approval on-request -c check_for_update_on_startup=false
+codex | ask->ask | new+id no title | codex --sandbox read-only --ask-for-approval on-request -c check_for_update_on_startup=false
+codex | ask->ask | resume | codex resume 11111111-2222-4333-8444-555555555555 --sandbox read-only --ask-for-approval on-request -c check_for_update_on_startup=false
+codex | ask->ask | last | codex resume --last --sandbox read-only --ask-for-approval on-request -c check_for_update_on_startup=false
+codex | edits->edits | new | codex --sandbox workspace-write --ask-for-approval on-request -c sandbox_workspace_write.network_access=true -c windows.sandbox=elevated -c check_for_update_on_startup=false
+codex | edits->edits | new+id | codex --sandbox workspace-write --ask-for-approval on-request -c sandbox_workspace_write.network_access=true -c windows.sandbox=elevated -c check_for_update_on_startup=false
+codex | edits->edits | new+id no title | codex --sandbox workspace-write --ask-for-approval on-request -c sandbox_workspace_write.network_access=true -c windows.sandbox=elevated -c check_for_update_on_startup=false
+codex | edits->edits | resume | codex resume 11111111-2222-4333-8444-555555555555 --sandbox workspace-write --ask-for-approval on-request -c sandbox_workspace_write.network_access=true -c windows.sandbox=elevated -c check_for_update_on_startup=false
+codex | edits->edits | last | codex resume --last --sandbox workspace-write --ask-for-approval on-request -c sandbox_workspace_write.network_access=true -c windows.sandbox=elevated -c check_for_update_on_startup=false
+codex | auto->auto | new | codex --approve-for-me -c sandbox_workspace_write.network_access=true -c windows.sandbox=elevated -c check_for_update_on_startup=false
+codex | auto->auto | new+id | codex --approve-for-me -c sandbox_workspace_write.network_access=true -c windows.sandbox=elevated -c check_for_update_on_startup=false
+codex | auto->auto | new+id no title | codex --approve-for-me -c sandbox_workspace_write.network_access=true -c windows.sandbox=elevated -c check_for_update_on_startup=false
+codex | auto->auto | resume | codex resume 11111111-2222-4333-8444-555555555555 --approve-for-me -c sandbox_workspace_write.network_access=true -c windows.sandbox=elevated -c check_for_update_on_startup=false
+codex | auto->auto | last | codex resume --last --approve-for-me -c sandbox_workspace_write.network_access=true -c windows.sandbox=elevated -c check_for_update_on_startup=false
+codex | bypass->bypass | new | codex --dangerously-bypass-approvals-and-sandbox -c check_for_update_on_startup=false
+codex | bypass->bypass | new+id | codex --dangerously-bypass-approvals-and-sandbox -c check_for_update_on_startup=false
+codex | bypass->bypass | new+id no title | codex --dangerously-bypass-approvals-and-sandbox -c check_for_update_on_startup=false
+codex | bypass->bypass | resume | codex resume 11111111-2222-4333-8444-555555555555 --dangerously-bypass-approvals-and-sandbox -c check_for_update_on_startup=false
+codex | bypass->bypass | last | codex resume --last --dangerously-bypass-approvals-and-sandbox -c check_for_update_on_startup=false
+antigravity | name=Antigravity | cmd=agy | install=irm https://antigravity.google/cli/install.ps1 | iex | resumable=true | finds=true
+antigravity | ask->ask | new | agy
+antigravity | ask->ask | new+id | agy
+antigravity | ask->ask | new+id no title | agy
+antigravity | ask->ask | resume | agy --conversation 11111111-2222-4333-8444-555555555555
+antigravity | ask->ask | last | agy --continue
+antigravity | edits->edits | new | agy --mode accept-edits
+antigravity | edits->edits | new+id | agy --mode accept-edits
+antigravity | edits->edits | new+id no title | agy --mode accept-edits
+antigravity | edits->edits | resume | agy --conversation 11111111-2222-4333-8444-555555555555 --mode accept-edits
+antigravity | edits->edits | last | agy --continue --mode accept-edits
+antigravity | auto->auto | new | agy --mode auto
+antigravity | auto->auto | new+id | agy --mode auto
+antigravity | auto->auto | new+id no title | agy --mode auto
+antigravity | auto->auto | resume | agy --conversation 11111111-2222-4333-8444-555555555555 --mode auto
+antigravity | auto->auto | last | agy --continue --mode auto
+antigravity | bypass->bypass | new | agy --dangerously-skip-permissions
+antigravity | bypass->bypass | new+id | agy --dangerously-skip-permissions
+antigravity | bypass->bypass | new+id no title | agy --dangerously-skip-permissions
+antigravity | bypass->bypass | resume | agy --conversation 11111111-2222-4333-8444-555555555555 --dangerously-skip-permissions
+antigravity | bypass->bypass | last | agy --continue --dangerously-skip-permissions
+opencode | name=OpenCode | cmd=opencode | install=npm install -g @opencode/cli --allow-scripts=@opencode/cli | resumable=true | finds=true
+opencode | ask->ask | new | opencode --standalone
+opencode | ask->ask | new+id | opencode --standalone
+opencode | ask->ask | new+id no title | opencode --standalone
+opencode | ask->ask | resume | opencode --session 11111111-2222-4333-8444-555555555555 --standalone
+opencode | ask->ask | last | opencode --continue --standalone
+opencode | edits->edits | new | opencode --standalone
+opencode | edits->edits | new+id | opencode --standalone
+opencode | edits->edits | new+id no title | opencode --standalone
+opencode | edits->edits | resume | opencode --session 11111111-2222-4333-8444-555555555555 --standalone
+opencode | edits->edits | last | opencode --continue --standalone
+opencode | auto->auto | new | opencode --standalone
+opencode | auto->auto | new+id | opencode --standalone
+opencode | auto->auto | new+id no title | opencode --standalone
+opencode | auto->auto | resume | opencode --session 11111111-2222-4333-8444-555555555555 --standalone
+opencode | auto->auto | last | opencode --continue --standalone
+opencode | bypass->bypass | new | opencode --standalone --auto
+opencode | bypass->bypass | new+id | opencode --standalone --auto
+opencode | bypass->bypass | new+id no title | opencode --standalone --auto
+opencode | bypass->bypass | resume | opencode --session 11111111-2222-4333-8444-555555555555 --standalone --auto
+opencode | bypass->bypass | last | opencode --continue --standalone --auto
+goose | name=Goose | cmd=goose | install=$d = Join-Path $env:USERPROFILE '.local\bin'; New-Item -ItemType Directory -Force $d | Out-Null; $z = Join-Path $env:TEMP 'goose-cli.zip'; $t = Join-Path $env:TEMP 'goose-cli'; Invoke-WebRequest 'https://github.com/aaif-goose/goose/releases/download/stable/goose-x86_64-pc-windows-msvc.zip' -OutFile $z -UseBasicParsing; Expand-Archive $z $t -Force; Copy-Item (Join-Path $t 'goose-package\*') $d -Force; Remove-Item $z, $t -Recurse -Force; $p = [Environment]::GetEnvironmentVariable('Path', 'User'); if (($p -split ';') -notcontains $d) { [Environment]::SetEnvironmentVariable('Path', $p + ';' + $d, 'User') } | resumable=true | finds=true
+goose | ask->ask | new | goose session
+goose | ask->ask | new+id | goose session
+goose | ask->ask | new+id no title | goose session
+goose | ask->ask | resume | goose session --resume --session-id 11111111-2222-4333-8444-555555555555
+goose | ask->ask | last | goose session --resume
+goose | edits->edits | new | goose session
+goose | edits->edits | new+id | goose session
+goose | edits->edits | new+id no title | goose session
+goose | edits->edits | resume | goose session --resume --session-id 11111111-2222-4333-8444-555555555555
+goose | edits->edits | last | goose session --resume
+goose | auto->auto | new | goose session
+goose | auto->auto | new+id | goose session
+goose | auto->auto | new+id no title | goose session
+goose | auto->auto | resume | goose session --resume --session-id 11111111-2222-4333-8444-555555555555
+goose | auto->auto | last | goose session --resume
+goose | bypass->auto | new | goose session
+goose | bypass->auto | new+id | goose session
+goose | bypass->auto | new+id no title | goose session
+goose | bypass->auto | resume | goose session --resume --session-id 11111111-2222-4333-8444-555555555555
+goose | bypass->auto | last | goose session --resume
+order=claude,codex,antigravity,opencode,goose,shell
