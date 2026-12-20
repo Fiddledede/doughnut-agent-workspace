@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' blob: 'wasm-unsafe-eval'; img-src 'self' file: data: blob: dwa: https:; connect-src 'self' blob: data: dwa:; media-src 'self' file: blob: dwa:; worker-src 'self' blob:; frame-src dwh:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Doughnut Workspace</title>
+<link rel="icon" href="build/icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top"><button class="iconbtn" id="menuBtn" aria-label="Open menu" title="Menu"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></svg></button><img class="applogo" src="build/icon.png" alt="" width="22" height="22"><button class="home" id="homeBtn" title="Home (Ctrl+Shift+H)">Workspace</button><span id="crumbs" style="display:flex;gap:8px"></span>
+    <button class="jumppill" id="jumpBtn" title="Jump to a project, board, page or action (Ctrl+K)"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg><span class="jl">Jump to…</span><kbd>Ctrl K</kbd></button>
+    <span class="topicons" role="toolbar" aria-label="Panels">
+      <button class="iconbtn" id="leftBtn" aria-label="Files and Tools" title="Files and Tools (Ctrl+Shift+B)"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /></svg></button>
+      <button class="iconbtn" data-drawer="agent" aria-label="Agents" title="Agents (Ctrl+1)"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></svg></button>
+      <button class="iconbtn" data-drawer="activity" aria-label="Activity log" title="Activity log: what agents read and did (Ctrl+4)"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></svg></button>
+      <button class="iconbtn releasebtn" id="releaseBtn" aria-label="Updates and new add-ons" title="Updates and new add-ons"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></svg><span class="release-dot hidden" aria-hidden="true"></span></button>
+      <button class="iconbtn" id="settingsBtn" aria-label="Settings" title="Settings (Ctrl+,)"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /><circle cx="12" cy="12" r="3" /></svg></button>
+    </span></header>
+  <aside class="left" id="left"></aside>
+
+  <main class="main">
+    <section id="home" class="scroll"></section>
+    <section id="boardView" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0">
+      <div class="bar bbar">
+        <input id="quick" placeholder="Add a note or link" title="Type a note or paste a link, then press Enter. Add #tags to organise." aria-label="Add a note or link" autocomplete="off" spellcheck="true">
+        <span class="menuwrap"><button id="addBtn" class="primary iconword" type="button" data-icon="plus" aria-haspopup="true">Add ▾</button>
+          <div id="addMenu" class="pop hidden" role="menu"><button id="addNote" role="menuitem">Note</button><button id="addLinkBtn" role="menuitem">Link…</button><button id="addImg" role="menuitem">Image or GIF…</button><button id="addModel" role="menuitem">3D model…</button><button id="addFile" role="menuitem">Any file…</button></div></span>
+        <span class="barsep"></span>
+        <label class="sbox" data-icon="search" title="Search this board (Jump to, at the top, searches everything)"><input id="query" placeholder="Search this board" aria-label="Search this board" autocomplete="off"></label>
+        <span class="tags" id="tags"></span>
+        <span class="barsep"></span>
+        <span class="seg" id="viewSeg"><button data-view="board" class="active" aria-pressed="true">Cards</button><button data-view="timeline" aria-pressed="false">Timeline</button></span>
+        <span class="sizebox" id="sizeSeg" title="Card size"><span data-icon="square" class="small"></span><input type="range" id="sizeRange" min="140" max="480" step="5" aria-label="Card size"><span data-icon="square"></span></span>
+        <span class="sidegrp"><button id="boardHist" class="iconbtn" type="button" data-icon="history" title="Board history: every version, who changed it, Restore and Undo" aria-label="Board history" aria-pressed="false"></button></span>
+        <span class="menuwrap"><button id="boardMenuBtn" class="iconbtn" type="button" data-icon="ellipsis" title="Board options" aria-label="Board options" aria-haspopup="true"></button>
+          <div id="boardMenu" class="pop hidden" role="menu"><button id="renBoard" role="menuitem">Rename board…</button><button id="restoreCard" class="hidden" role="menuitem">Restore deleted card</button><div class="menusize"><span>Card size</span><input type="range" id="sizeRange2" min="140" max="480" step="5" aria-label="Card size"></div><button id="delBoard" class="danger" role="menuitem">Delete board…</button></div></span>
+      </div>
+      <div class="droptip">Drop images to add them to this board</div>
+      <div class="scroll" id="content"></div>
+    </section>
+    <section id="pageView" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0">
+      <div class="bar pbar">
+        <span class="ptitle" id="pTitle"></span><span class="pmeta" id="pMeta"></span><span style="flex:1"></span>
+        <span id="pEditTools" class="ptools hidden"><span id="pBlockBtns" class="splitbtn"><button id="pBlocks" type="button" data-icon="plus" title="Put a block where the cursor is">Insert block ▾</button><button id="pHelp" type="button" data-icon="book-open" title="Every block and how to write it" aria-label="Every block and how to write it"></button></span>
+          <span class="seg" id="pModeSeg" role="group" aria-label="Show"><button type="button" data-mode="page" title="The page as it reads">Page</button><button type="button" data-mode="source" title="The raw markdown">Source</button></span><span class="barsep"></span></span>
+        <span id="pNotes" class="notesmeter hidden"><span id="pNotesText"></span><span class="nbar" aria-hidden="true"><span id="pNotesFill" class="nfill"></span><span class="ntick"></span></span><button id="pNotesArch" type="button" title="Move finished sections to a history page, with a link left here">Archive finished work…</button></span>
+        <span class="sidegrp" role="group" aria-label="Side panel"><button id="pToc" class="iconbtn" type="button" data-icon="table-of-contents" title="Contents" aria-label="Contents" aria-pressed="false"></button><button id="pLinksBtn" class="iconbtn" type="button" data-icon="link" title="Links: pages linking here and from here" aria-label="Links" aria-pressed="false"></button><button id="pCmt" class="iconbtn cmtbtn" type="button" data-icon="message-square" title="Comments on this page: right-click selected words to add one" aria-label="Comments" aria-pressed="false"><span class="cmtcount hidden"></span></button><button id="pHist" class="iconbtn" type="button" data-icon="history" title="History: every version, who changed it, Restore and Undo" aria-label="Page history" aria-pressed="false"></button></span>
+        <button id="pMore" class="iconbtn" type="button" data-icon="ellipsis" title="More" aria-label="More page actions" aria-haspopup="true"></button>
+        <button id="pEdit" class="primary iconword" type="button" data-icon="pencil" title="Edit this page">Edit</button>
+        <button id="pDone" class="primary iconword hidden" type="button" data-icon="check" title="Done editing (saves)">Done</button><button id="pCancel" class="hidden" type="button" title="Discard the changes since you pressed Edit">Cancel</button>
+      </div>
+      <div id="pBanner" class="banner hidden"></div>
+      <div id="pHistBar" class="banner hvbar hidden"></div>
+      <div class="pbody">
+        <div id="pMain"><div id="pDoc" class="doc"></div><div id="pLive" class="doc hidden" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Page editor"></div><textarea id="pSrcTa" class="doc hidden" spellcheck="true" aria-label="Markdown source"></textarea></div>
+        <aside id="pSide" class="pside"><section id="pSheet" class="hidden"><div class="bshead"><h4>Page blocks</h4><button id="pSheetClose" class="iconbtn" type="button" data-icon="x" title="Close the cheat sheet" aria-label="Close the cheat sheet"></button></div><input id="pSheetFind" type="search" placeholder="Find a block" aria-label="Find a block"><div id="pSheetList"></div></section><section id="pTocBox"><h4>Contents</h4><div id="pTocList"></div></section><section id="pBackBox"><h4>Linked from</h4><div id="pBackList"></div></section><section id="pOutBox"><h4>Links to</h4><div id="pOutList"></div></section></aside>
+      </div>
+    </section>
+    <section id="htmlView" class="hidden">
+      <div class="bar pbar"><span class="ptitle" id="hTitle"></span><span class="hseal" data-icon="shield-check" title="This page runs in a sealed box: it cannot reach the app, the internet or other projects' files">Sealed</span><span style="flex:1"></span><span class="seg" id="hModeSeg" role="group" aria-label="Show"><button type="button" data-mode="page" title="The page as it shows">Page</button><button type="button" data-mode="source" title="The page's HTML">Source</button></span><span class="barsep"></span><span class="sidegrp" role="group" aria-label="Side panel"><button id="hCmt" class="iconbtn cmtbtn" type="button" data-icon="message-square" title="Comments on this page: right-click selected words to add one" aria-label="Comments" aria-pressed="false"><span class="cmtcount hidden"></span></button><button id="hHist" data-icon="history" class="iconbtn" type="button" aria-pressed="false" title="Page history: every version, who changed it, Restore and Undo" aria-label="Page history"></button></span><button id="hMore" class="iconbtn" type="button" data-icon="ellipsis" title="More" aria-label="More page actions" aria-haspopup="true"></button></div>
+      <div id="hClash" class="banner hidden"><span id="hClashText"></span> <button id="hTheirs" type="button">Show their version</button> <button id="hMine" type="button">Keep mine</button></div>
+      <div id="hBanner" class="banner hidden">HTML pages are turned off (Settings &gt; Pages), so this shows its source.</div>
+      <div class="hbody"><iframe id="hFrame" sandbox="allow-scripts" title="HTML page" referrerpolicy="no-referrer"></iframe><aside id="hSide" class="pside wide hidden" aria-label="Comments"></aside></div>
+      <textarea id="hText" class="hidden" spellcheck="false" aria-label="The page's HTML"></textarea>
+    </section>
+    <section id="toolView" class="scroll hidden"></section>
+  </main>
+
+  <aside class="drawer" id="drawer"></aside>
+  <footer class="status"><span id="status" role="button" tabindex="0"></span><span class="sp"></span><span id="busy" role="status" hidden></span><span id="working" hidden></span><span id="saved"></span></footer>
+  <div class="grip" id="gripL" title="Drag to resize. Double-click to reset."></div>
+  <div class="grip" id="gripD" title="Drag to resize. Double-click to reset."></div>
+  <div id="toast" class="toast hidden" role="status"></div>
+  <div id="toasts" role="status" aria-live="polite"></div>
+  <div id="lightbox" class="hidden" role="dialog" aria-modal="true" aria-label="Viewer" tabindex="-1">
+    <div id="lbMain"><div id="lbStage"></div><button id="lbPrev" class="lbnav" type="button" data-icon="chevron-left" title="Previous (left arrow key)" aria-label="Previous"></button><button id="lbNext" class="lbnav" type="button" data-icon="chevron-right" title="Next (right arrow key)" aria-label="Next"></button><aside id="lbNotes"></aside></div>
+    <div id="lbBar"><span id="lbCap"></span><button id="lbNotesBtn" class="iconbtn" type="button" data-icon="info" title="Information: notes, where it came from, where it is used" aria-label="Information"></button><button id="lbClose" class="iconbtn" type="button" data-icon="x" title="Close (Esc)" aria-label="Close viewer"></button></div>
+  </div>
+  <dialog id="dlg"></dialog>
+  <dialog id="setdlg" class="setdlg" aria-label="Settings"></dialog>
+
+<script src="src/01-core.js"></script>
+<script src="src/01a-icons.js"></script>
+<script src="src/01b-dates.js"></script>
+<script src="src/02-dialogs.js"></script>
+<script src="src/02b-plugins.js"></script>
+<script src="src/03-navigation.js"></script>
+<script src="src/04-items.js"></script>
+<script src="src/05-deleting.js"></script>
+<script src="src/06-cards.js"></script>
+<script src="src/06a-viewer.js"></script>
+<script src="src/06b-board-order.js"></script>
+<script src="src/06c-arrange.js"></script>
+<script src="src/06d-versions.js"></script>
+<script src="src/06e-version-cards.js"></script>
+<script src="src/06f-compare.js"></script>
+<script src="src/07-home-left.js"></script>
+<script src="src/07a-file-select.js"></script>
+<script src="src/08-drawers.js"></script>
+<script src="src/08a-colour.js"></script>
+<script src="src/09-themes.js"></script>
+<script src="src/10-agents.js"></script>
+<script src="src/10a-terminal.js"></script>
+<script src="src/10b-sessions.js"></script>
+<script src="src/10c-chooser.js"></script>
+<script src="src/10d-tabs.js"></script>
+<script src="src/10e-notices.js"></script>
+<script src="src/10f-send-files.js"></script>
+<script src="src/10g-crew.js"></script>
+<script src="src/10h-usage.js"></script>
+<script src="src/10i-conversation.js"></script>
+<script src="src/10j-handover.js"></script>
+<script src="src/10k-agent-programs.js"></script>
+<script src="src/10l-update-notices.js"></script>
+<script src="src/11-layout.js"></script>
+<script src="src/12-markdown.js"></script>
+<script src="src/12-pages.js"></script>
+<script src="src/12a-models.js"></script>
+<script src="src/12b-code.js"></script>
+<script src="src/12c-page-blocks.js"></script>
+<script src="src/12d-block-guide.js"></script>
+<script src="src/12e-html-pages.js"></script>
+<script src="src/12f-comment-anchor.js"></script>
+<script src="src/12g-comments.js"></script>
+<script src="src/12h-project-memory.js"></script>
+<script src="src/12i-code-projects.js"></script>
+<script src="src/13-jump.js"></script>
+<script src="src/14-permissions.js"></script>
+<script src="src/14a-tools.js"></script>
+<script src="src/14b-skills.js"></script>
+<script src="src/14c-guides.js"></script>
+<script src="src/15-settings.js"></script>
+<script src="src/15a-live.js"></script>
+<script src="src/15b-regions.js"></script>
+<script src="src/15c-agent-changes.js"></script>
+<script src="src/15d-agent-choices.js"></script>
+<script src="src/15e-activity.js"></script>
+<script src="src/15f-history.js"></script>
+<script src="src/15g-accounts.js"></script>
+<script src="src/16-startup.js"></script>
+</body>
+</html>

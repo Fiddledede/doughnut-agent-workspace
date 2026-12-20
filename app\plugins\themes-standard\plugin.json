@@ -1,0 +1,13 @@
+{
+  "id": "themes-standard",
+  "name": "Standard themes",
+  "version": "3.0.0",
+  "author": "Doughnut Workspace",
+  "licence": "MIT",
+  "tier": "built-in",
+  "description": "Five colour themes: Ink, Ember, High contrast, Stone and Arctic. Midnight is part of the app itself, so there is always a theme. Four more are in the More themes add-on.",
+  "adds": [
+    "theme"
+  ],
+  "powers": []
+}

@@ -1,0 +1,13 @@
+{
+  "id": "agent-antigravity",
+  "name": "Antigravity",
+  "version": "1.0.0",
+  "author": "Doughnut Workspace",
+  "licence": "MIT",
+  "tier": "built-in",
+  "description": "Antigravity as an agent in the app: how to start it, its trust levels, its tools and resuming. Switching it off hides it from the agent chooser.",
+  "adds": [
+    "agent"
+  ],
+  "powers": []
+}

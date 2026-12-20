@@ -1,0 +1,88 @@
+== claude, asked for auto (gets auto), {"conv":"11111111-2222-4333-8444-555555555555","title":"Kit session"}
+ARGS=--session-id 11111111-2222-4333-8444-555555555555 -n "Kit session" --permission-mode auto --mcp-config "<RUN>\workspace\Agent files\Sessions\session-N.mcp.json" --strict-mcp-config
+SESSION=<RUN>\workspace\Agent files\Sessions\session-N.txt
+OPENCODE_PERMISSION=
+OPENCODE_DISABLE_CLAUDE_CODE=
+XDG_DATA_HOME=
+OPENCODE_CONFIG_CONTENT=
+CLAUDECODE=removed
+NO_COLOR=removed
+CWD=<RUN>\workspace\Agent files
+
+== claude, asked for ask (gets ask), {"conv":"11111111-2222-4333-8444-555555555555","resume":true}
+ARGS=--resume 11111111-2222-4333-8444-555555555555 --permission-mode default --mcp-config "<RUN>\workspace\Agent files\Sessions\session-N.mcp.json" --strict-mcp-config
+SESSION=<RUN>\workspace\Agent files\Sessions\session-N.txt
+OPENCODE_PERMISSION=
+OPENCODE_DISABLE_CLAUDE_CODE=
+XDG_DATA_HOME=
+OPENCODE_CONFIG_CONTENT=
+CLAUDECODE=removed
+NO_COLOR=removed
+CWD=<RUN>\workspace\Agent files
+
+== codex, asked for ask (gets ask), {}
+ARGS=--sandbox read-only --ask-for-approval on-request -c check_for_update_on_startup=false -c "mcp_servers.doughnut.command='<APP>\node_modules\electron\dist\electron.exe'" -c "mcp_servers.doughnut.args=['<APP>\mcp\doughnut-mcp.js']" -c "mcp_servers.doughnut.env={ELECTRON_RUN_AS_NODE='1', DOUGHNUT_CONNECT='<RUN>\workspace\mcp-connection.json', DOUGHNUT_SESSION='<RUN>\workspace\Agent files\Sessions\session-N.txt'}" -c "mcp_servers.doughnut.tool_timeout_sec=660" -c "notify=['powershell.exe', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', '<APP>\mcp\doughnut-notify.ps1', 'codex']" -c "tui.notifications=['approval-requested']" -c "tui.notification_method='osc9'" -c "tui.notification_condition='always'"
+SESSION=<RUN>\workspace\Agent files\Sessions\session-N.txt
+OPENCODE_PERMISSION=
+OPENCODE_DISABLE_CLAUDE_CODE=
+XDG_DATA_HOME=
+OPENCODE_CONFIG_CONTENT=
+CLAUDECODE=removed
+NO_COLOR=removed
+CWD=<RUN>\workspace\Agent files
+
+== codex, asked for auto (gets auto), {"conv":"22222222-2222-4333-8444-555555555555","resume":true}
+ARGS=resume 22222222-2222-4333-8444-555555555555 --approve-for-me -c sandbox_workspace_write.network_access=true -c windows.sandbox=elevated -c check_for_update_on_startup=false -c "mcp_servers.doughnut.command='<APP>\node_modules\electron\dist\electron.exe'" -c "mcp_servers.doughnut.args=['<APP>\mcp\doughnut-mcp.js']" -c "mcp_servers.doughnut.env={ELECTRON_RUN_AS_NODE='1', DOUGHNUT_CONNECT='<RUN>\workspace\mcp-connection.json', DOUGHNUT_SESSION='<RUN>\workspace\Agent files\Sessions\session-N.txt'}" -c "mcp_servers.doughnut.tool_timeout_sec=660" -c "notify=['powershell.exe', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', '<APP>\mcp\doughnut-notify.ps1', 'codex']" -c "tui.notifications=['approval-requested']" -c "tui.notification_method='osc9'" -c "tui.notification_condition='always'" --add-dir "<RUN>\workspace\Project files"
+SESSION=<RUN>\workspace\Agent files\Sessions\session-N.txt
+OPENCODE_PERMISSION=
+OPENCODE_DISABLE_CLAUDE_CODE=
+XDG_DATA_HOME=
+OPENCODE_CONFIG_CONTENT=
+CLAUDECODE=removed
+NO_COLOR=removed
+CWD=<RUN>\workspace\Agent files
+
+== antigravity, asked for edits (gets edits), {}
+ARGS=--mode accept-edits --add-dir "<RUN>\workspace\Project files" --settings "<RUN>\workspace\Agent files\Sessions\session-N.status.json" -i "(Doughnut Workspace) Before you start: you have the app's own tools from its doughnut MCP server (list_projects, read_board, read_page, write_page, edit_page, comments and more). Look them up and use them for projects, boards, pages and comments; never edit those files yourself. Reply only: Ready."
+SESSION=<RUN>\workspace\Agent files\Sessions\session-N.txt
+OPENCODE_PERMISSION=
+OPENCODE_DISABLE_CLAUDE_CODE=
+XDG_DATA_HOME=
+OPENCODE_CONFIG_CONTENT=
+CLAUDECODE=removed
+NO_COLOR=removed
+CWD=<RUN>\workspace\Agent files
+
+== antigravity, asked for bypass (gets bypass), {"continueLast":true}
+ARGS=--continue --dangerously-skip-permissions --add-dir "<RUN>\workspace\Project files" --settings "<RUN>\workspace\Agent files\Sessions\session-N.status.json"
+SESSION=<RUN>\workspace\Agent files\Sessions\session-N.txt
+OPENCODE_PERMISSION=
+OPENCODE_DISABLE_CLAUDE_CODE=
+XDG_DATA_HOME=
+OPENCODE_CONFIG_CONTENT=
+CLAUDECODE=removed
+NO_COLOR=removed
+CWD=<RUN>\workspace\Agent files
+
+== opencode, asked for ask (gets ask), {}
+ARGS=--standalone
+SESSION=<RUN>\workspace\Agent files\Sessions\session-N.txt
+OPENCODE_PERMISSION=
+OPENCODE_DISABLE_CLAUDE_CODE=1
+XDG_DATA_HOME=<RUN>\Agent homes\opencode\data
+OPENCODE_CONFIG_CONTENT={"update":"disable","mcp":{"servers":{"doughnut":{"type":"local","command":["<APP>\\node_modules\\electron\\dist\\electron.exe","<APP>\\mcp\\doughnut-mcp.js"],"codemode":false,"environment":{"ELECTRON_RUN_AS_NODE":"1","DOUGHNUT_CONNECT":"<RUN>\\workspace\\mcp-connection.json","DOUGHNUT_SESSION":"<RUN>\\workspace\\Agent files\\Sessions\\session-N.txt"},"timeout":{"execution":660000}}}},"permissions":[{"action":"edit","resource":"*","effect":"ask"},{"action":"shell","resource":"*","effect":"ask"},{"action":"execute","resource":"*","effect":"ask"},{"action":"webfetch","resource":"*","effect":"ask"},{"action":"websearch","resource":"*","effect":"ask"},{"action":"external_directory","resource":"*","effect":"ask"},{"action":"external_directory","resource":"<RUN>/workspace/Project files/*","effect":"allow"},{"action":"external_directory","resource":"<RUN>\\workspace\\Project files\\*","effect":"allow"}]}
+CLAUDECODE=removed
+NO_COLOR=removed
+CWD=<RUN>\workspace\Agent files
+
+== opencode, asked for bypass (gets bypass), {"conv":"ses_kitkitkitkitkit","resume":true}
+ARGS=--session ses_kitkitkitkitkit --standalone --auto
+SESSION=<RUN>\workspace\Agent files\Sessions\session-N.txt
+OPENCODE_PERMISSION=
+OPENCODE_DISABLE_CLAUDE_CODE=1
+XDG_DATA_HOME=<RUN>\Agent homes\opencode\data
+OPENCODE_CONFIG_CONTENT={"update":"disable","mcp":{"servers":{"doughnut":{"type":"local","command":["<APP>\\node_modules\\electron\\dist\\electron.exe","<APP>\\mcp\\doughnut-mcp.js"],"codemode":false,"environment":{"ELECTRON_RUN_AS_NODE":"1","DOUGHNUT_CONNECT":"<RUN>\\workspace\\mcp-connection.json","DOUGHNUT_SESSION":"<RUN>\\workspace\\Agent files\\Sessions\\session-N.txt"},"timeout":{"execution":660000}}}}}
+CLAUDECODE=removed
+NO_COLOR=removed
+CWD=<RUN>\workspace\Agent files
+

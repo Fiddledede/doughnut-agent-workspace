@@ -1,0 +1,11 @@
+{
+  "id": "code",
+  "name": "Code and data files",
+  "version": "1.0.0",
+  "author": "Doughnut Workspace",
+  "licence": "MIT",
+  "tier": "built-in",
+  "description": "Cards that show the start of code, data and settings files in colour (scripts, GDScript, shaders, JSON, YAML…), and the whole file in the viewer. Without it, those files still show as plain file cards.",
+  "adds": ["card"],
+  "powers": []
+}

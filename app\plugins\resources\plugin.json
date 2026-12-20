@@ -1,0 +1,11 @@
+{
+  "id": "resources",
+  "name": "Resources",
+  "version": "1.0.0",
+  "author": "Doughnut Workspace",
+  "licence": "MIT",
+  "tier": "built-in",
+  "description": "The Catalogue in the Tools tab: free resources agents could use (MCP servers, other agents, asset sites, free programs, docs), each checked by an agent and approved by you, with how to use it.",
+  "adds": ["tools-section", "data", "agent-file", "tool"],
+  "powers": []
+}

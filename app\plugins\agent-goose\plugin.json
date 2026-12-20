@@ -1,0 +1,11 @@
+{
+  "id": "agent-goose",
+  "name": "Goose",
+  "version": "1.0.0",
+  "author": "Doughnut Workspace",
+  "licence": "MIT",
+  "tier": "built-in",
+  "description": "Goose (open source, from the Agentic AI Foundation) as an agent in the app: how to start it, its trust levels, its tools, its own state signals and resuming its conversations. Switching it off hides it from the agent chooser.",
+  "adds": ["agent"],
+  "powers": []
+}

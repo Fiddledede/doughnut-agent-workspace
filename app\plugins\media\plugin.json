@@ -1,0 +1,11 @@
+{
+  "id": "media",
+  "name": "Media",
+  "version": "1.0.0",
+  "author": "Doughnut Workspace",
+  "licence": "MIT",
+  "tier": "built-in",
+  "description": "Cards that play video and sound on boards, open PDFs in their own window and show a Blender file's preview picture. Without it, those files still show as plain file cards.",
+  "adds": ["card"],
+  "powers": []
+}

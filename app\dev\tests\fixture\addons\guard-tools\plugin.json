@@ -1,0 +1,1 @@
+{ "id": "guard-tools", "name": "Guard tools", "version": "1.0.0", "author": "Test", "licence": "MIT", "tier": "power", "description": "Test add-on: deliberately bad tools, to prove a plugin cannot take the app down.", "adds": ["tool"], "needs": [], "powers": [] }

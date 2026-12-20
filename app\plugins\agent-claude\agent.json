@@ -1,0 +1,51 @@
+{
+  "id": "claude",
+  "name": "Claude Code",
+  "order": 1,
+  "cmd": "claude",
+  "letter": "C",
+  "cost": "paid",
+  "install": "irm https://claude.ai/install.ps1 | iex",
+  "about": "Anthropic's coding agent. Needs a paid Claude plan to use.",
+  "checked": "claude --help 2.1.301 and Anthropic's docs, 2026-10-16",
+  "shiftEnter": "esc-enter",
+  "trust": {
+    "ask": "--permission-mode default",
+    "edits": "--permission-mode acceptEdits",
+    "auto": "--permission-mode auto",
+    "bypass": "--permission-mode bypassPermissions"
+  },
+  "startPrompt": "{text}",
+  "rules": "CLAUDE.md",
+  "code": { "args": "--append-system-prompt-file {rules} --add-dir {agents} --settings {agents/.claude/settings.local.json}", "checked": "claude 2.x on the test machine, 2026-11-24: started in a code folder with --append-system-prompt-file, it followed a rule only that file held" },
+  "notices": "claude",
+  "mcp": {
+    "file": ".mcp.json",
+    "format": "claude",
+    "session": "--mcp-config {file} --strict-mcp-config"
+  },
+  "skills": ".claude/skills",
+  "resume": {
+    "start": "--session-id {id}",
+    "title": "-n \"{title}\"",
+    "open": "--resume {id}",
+    "find": "claude",
+    "list": "claude"
+  },
+  "env": {
+    "DISABLE_AUTOUPDATER": "1"
+  },
+  "local": {
+    "flags": "--model {model}",
+    "env": { "ANTHROPIC_BASE_URL": "http://{host}", "ANTHROPIC_AUTH_TOKEN": "ollama", "ANTHROPIC_DEFAULT_HAIKU_MODEL": "{model}", "CLAUDE_CODE_SUBAGENT_MODEL": "{model}", "CLAUDE_CODE_MAX_CONTEXT_TOKENS": "{context}" },
+    "cloud": "Anthropic's models (your plan)",
+    "checked": "Ollama 0.40.16's docs (docs/integrations/claude-code.mdx, docs/api/anthropic-compatibility.mdx: ANTHROPIC_BASE_URL and an ignored ANTHROPIC_AUTH_TOKEN) and Claude Code's (code.claude.com/docs/en/model-config: CLAUDE_CODE_MAX_CONTEXT_TOKENS for a model it does not recognise; ANTHROPIC_DEFAULT_HAIKU_MODEL and CLAUDE_CODE_SUBAGENT_MODEL for its background jobs and sub-agents), 2026-11-18; claude -p --model qwen3.5:4b read a file and answered (claude.ai connectors are off in that mode)"
+  },
+  "update": "claude update",
+  "latest": {
+    "npm": "@anthropic-ai/claude-code"
+  },
+  "signedIn": "auth status",
+  "signedInKey": "loggedIn",
+  "signedInChecked": "claude auth status, 2026-11-15: prints JSON with \"loggedIn\": true when signed in (exit code not relied on: a signed-out run was not tried)"
+}

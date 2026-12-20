@@ -1,0 +1,11 @@
+{
+  "id": "local-ai",
+  "name": "Local AI",
+  "version": "1.0.8",
+  "author": "Doughnut Workspace",
+  "licence": "MIT",
+  "tier": "power",
+  "description": "AI that runs on this PC: free, private, no account. Uses the Ollama already on this PC, or downloads one (Ollama, MIT) when you ask, and the models you pick, each marked by whether it fits your graphics card. Agents and the app's own helpers can then use it.",
+  "adds": ["settings-tab", "screen", "data", "local-model", "file-action", "tool", "meaning-search"],
+  "powers": ["download", "run-programs", "read-workspace"]
+}

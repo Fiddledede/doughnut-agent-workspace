@@ -1,0 +1,44 @@
+{
+  "id": "antigravity",
+  "name": "Antigravity",
+  "order": 3,
+  "cmd": "agy",
+  "shiftEnter": "esc-enter",
+  "letter": "A",
+  "cost": "free tier",
+  "install": "irm https://antigravity.google/cli/install.ps1 | iex",
+  "about": "Google's agent. After installing, run agy once and sign in with a Google account. Its free allowance is limited and Google has cut it before.",
+  "checked": "agy --help, 2026-10-16",
+  "trust": {
+    "ask": "",
+    "edits": "--mode accept-edits",
+    "auto": "--mode auto",
+    "bypass": "--dangerously-skip-permissions"
+  },
+  "workDirs": "--add-dir {dir}",
+  "startPrompt": "-i {text}",
+  "rules": "GEMINI.md",
+  "mcp": {
+    "file": ".agents/mcp_config.json",
+    "format": "mcpServers"
+  },
+  "skills": ".agents/skills",
+  "known": [
+    {
+      "problem": "A new session often misses the app's tools until reminded of them, and may then edit files directly instead; it also asks before each tool even on Auto",
+      "crew": false,
+      "checked": "2026-11-13, its record and log from a regression tests (1.5.7; GitHub issue #71, open), docs/agents.md"
+    }
+  ],
+  "resume": {
+    "open": "--conversation {id}",
+    "last": "--continue",
+    "find": "antigravity"
+  },
+  "env": {
+    "AGY_CLI_DISABLE_AUTO_UPDATE": "true"
+  },
+  "update": "agy update",
+  "statusLine": "settings",
+  "startReminder": "(Doughnut Workspace) Before you start: you have the app's own tools from its doughnut MCP server (list_projects, read_board, read_page, write_page, edit_page, comments and more). Look them up and use them for projects, boards, pages and comments; never edit those files yourself. Reply only: Ready."
+}

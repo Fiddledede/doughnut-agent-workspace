@@ -1,0 +1,1 @@
+{ "id": "bad-content", "name": "Bad content add-on", "version": "0.0.1", "author": "Test", "licence": "MIT", "tier": "content", "description": "Breaks the content rules on purpose.", "adds": ["tool"], "powers": [] }

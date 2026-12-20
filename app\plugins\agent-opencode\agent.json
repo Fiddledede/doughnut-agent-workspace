@@ -1,0 +1,72 @@
+{
+  "id": "opencode",
+  "name": "OpenCode",
+  "order": 4,
+  "cmd": "opencode",
+  "letter": "O",
+  "cost": "free tier",
+  "install": "npm install -g @opencode/cli --allow-scripts=@opencode/cli",
+  "about": "An open-source coding agent (MIT). It works with many AI providers, including models on your own PC. Its free models are free for a limited time, and some may use what you send to improve them: each model says so in /models.",
+  "checked": "OpenCode 2.2.7, 2026-11-14: opencode --help; opencode debug config and debug agents with --standalone (OPENCODE_CONFIG_CONTENT is read; OPENCODE_PERMISSION is not, and its own build agent allows everything, so the rules go in the config); opencode run on its free model: a shell rule set to ask was asked (and refused in run), and the events permission.asked and session.execution.succeeded reach a plain-object plugin; session list --format json unchanged; opencode.ai/docs (config, permissions, mcp-servers, plugins), 2026-11-14; Auto added 2026-11-15 (crew test): rules checked with opencode debug agents",
+  "trust": {
+    "ask": {
+      "flags": "--standalone",
+      "env": {
+        "OPENCODE_PERMISSION": "[{\"action\":\"edit\",\"resource\":\"*\",\"effect\":\"ask\"},{\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"ask\"},{\"action\":\"execute\",\"resource\":\"*\",\"effect\":\"ask\"},{\"action\":\"webfetch\",\"resource\":\"*\",\"effect\":\"ask\"},{\"action\":\"websearch\",\"resource\":\"*\",\"effect\":\"ask\"},{\"action\":\"external_directory\",\"resource\":\"*\",\"effect\":\"ask\"}]"
+      }
+    },
+    "edits": {
+      "flags": "--standalone",
+      "env": {
+        "OPENCODE_PERMISSION": "[{\"action\":\"edit\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"ask\"},{\"action\":\"shell\",\"resource\":\"cat\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"cat *\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"ls\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"ls *\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"head\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"head *\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"tail\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"tail *\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"wc\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"wc *\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"pwd\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"pwd *\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"grep\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"grep *\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"stat\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"stat *\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"du\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"du *\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"echo\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"echo *\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"*>*\",\"effect\":\"ask\"},{\"action\":\"execute\",\"resource\":\"*\",\"effect\":\"ask\"},{\"action\":\"webfetch\",\"resource\":\"*\",\"effect\":\"ask\"},{\"action\":\"websearch\",\"resource\":\"*\",\"effect\":\"ask\"},{\"action\":\"external_directory\",\"resource\":\"*\",\"effect\":\"ask\"}]"
+      }
+    },
+    "auto": {
+      "flags": "--standalone",
+      "env": {
+        "OPENCODE_PERMISSION": "[{\"action\":\"edit\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"execute\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"webfetch\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"websearch\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"rm *\",\"effect\":\"ask\"},{\"action\":\"shell\",\"resource\":\"rmdir *\",\"effect\":\"ask\"},{\"action\":\"shell\",\"resource\":\"del *\",\"effect\":\"ask\"},{\"action\":\"shell\",\"resource\":\"erase *\",\"effect\":\"ask\"},{\"action\":\"shell\",\"resource\":\"rd *\",\"effect\":\"ask\"},{\"action\":\"shell\",\"resource\":\"Remove-Item*\",\"effect\":\"ask\"},{\"action\":\"shell\",\"resource\":\"format *\",\"effect\":\"ask\"},{\"action\":\"shell\",\"resource\":\"git push*\",\"effect\":\"ask\"},{\"action\":\"shell\",\"resource\":\"git reset --hard*\",\"effect\":\"ask\"},{\"action\":\"shell\",\"resource\":\"npm install*\",\"effect\":\"ask\"},{\"action\":\"shell\",\"resource\":\"npm i *\",\"effect\":\"ask\"},{\"action\":\"shell\",\"resource\":\"npx *\",\"effect\":\"ask\"},{\"action\":\"shell\",\"resource\":\"pip install*\",\"effect\":\"ask\"},{\"action\":\"shell\",\"resource\":\"winget *\",\"effect\":\"ask\"},{\"action\":\"shell\",\"resource\":\"choco *\",\"effect\":\"ask\"},{\"action\":\"shell\",\"resource\":\"scoop *\",\"effect\":\"ask\"},{\"action\":\"shell\",\"resource\":\"*| iex*\",\"effect\":\"ask\"},{\"action\":\"shell\",\"resource\":\"*|iex*\",\"effect\":\"ask\"},{\"action\":\"shell\",\"resource\":\"*Invoke-Expression*\",\"effect\":\"ask\"},{\"action\":\"shell\",\"resource\":\"*Start-Process*\",\"effect\":\"ask\"},{\"action\":\"shell\",\"resource\":\"shutdown*\",\"effect\":\"ask\"},{\"action\":\"external_directory\",\"resource\":\"*\",\"effect\":\"ask\"}]"
+      }
+    },
+    "bypass": {
+      "flags": "--standalone --auto",
+      "env": {
+        "OPENCODE_PERMISSION": "[]"
+      }
+    }
+  },
+  "env": {
+    "XDG_DATA_HOME": "{home}\\data",
+    "XDG_CACHE_HOME": "{home}\\cache",
+    "XDG_CONFIG_HOME": "{home}\\config",
+    "XDG_STATE_HOME": "{home}\\state",
+    "OPENCODE_DISABLE_CLAUDE_CODE": "1",
+    "OPENCODE_CONFIG_CONTENT": "{\"update\":\"disable\"}"
+  },
+  "workDirs": {
+    "permission": "OPENCODE_PERMISSION"
+  },
+  "startPrompt": "--prompt {text}",
+  "rules": "AGENTS.md",
+  "code": { "env": { "OPENCODE_CONFIG_DIR": "{agents}\\.opencode" }, "config": { "instructions": ["{rulesFwd}"] }, "checked": "opencode 2.3.2 on the test machine, 2026-11-24 (its debug log): started in a code folder, it loaded the rules file named in instructions in OPENCODE_CONFIG_CONTENT, and the app's notices plugin from OPENCODE_CONFIG_DIR" },
+  "notices": "opencode",
+  "mcp": {
+    "env": "OPENCODE_CONFIG_CONTENT",
+    "format": "opencode"
+  },
+  "resume": {
+    "open": "--session {id}",
+    "last": "--continue",
+    "find": "opencode",
+    "list": "opencode"
+  },
+  "local": {
+    "model": "ollama/{model}",
+    "cloud": "OpenCode's free models (free tier, may change)",
+    "checked": "opencode 2.3.0, 2026-11-18: `opencode models --standalone` lists a running Ollama's models as ollama/<name>; run -m ollama/qwen3.5:4b read a file at 32K context, but at Ollama's 4K default it made the answer up without using a tool; its config sets the default model with \"model\" (opencode.ai/docs/config)"
+  },
+  "update": "npm install -g @opencode/cli@latest --allow-scripts=@opencode/cli",
+  "latest": {
+    "npm": "@opencode/cli"
+  },
+  "signInNeeded": false
+}
