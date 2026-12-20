@@ -219,10 +219,10 @@ function syncTools() {
 function outsideServers() {
   const home = require('os').homedir(), out = [];
   const add = (agent, file, scope, name, s) => { s = s || {}; out.push({ id: file + '|' + scope + '|' + name, agent, file, scope, name, command: String(s.command || s.url || s.serverUrl || s.httpUrl || ''), args: Array.isArray(s.args) ? s.args.map(String) : [], size: footprint(s.command) }); };
-  const the maintainer = readJson(path.join(home, '.claude.json'), null);
-  if (the maintainer) {
-    for (const [n, s] of Object.entries(the maintainer.mcpServers || {})) add('Claude Code', '~\\.claude.json', 'every folder', n, s);
-    for (const [p, v] of Object.entries(the maintainer.projects || {})) for (const [n, s] of Object.entries((v && v.mcpServers) || {})) add('Claude Code', '~\\.claude.json', 'the folder ' + p, n, s);
+  const claudeConfig = readJson(path.join(home, '.claude.json'), null);
+  if (claudeConfig) {
+    for (const [n, s] of Object.entries(claudeConfig.mcpServers || {})) add('Claude Code', '~\\.claude.json', 'every folder', n, s);
+    for (const [p, v] of Object.entries(claudeConfig.projects || {})) for (const [n, s] of Object.entries((v && v.mcpServers) || {})) add('Claude Code', '~\\.claude.json', 'the folder ' + p, n, s);
   }
   const ag = readJson(path.join(home, '.gemini', 'config', 'mcp_config.json'), null);
   if (ag) for (const [n, s] of Object.entries(ag.mcpServers || {})) add('Antigravity', '~\\.gemini\\config\\mcp_config.json', 'every folder', n, s);

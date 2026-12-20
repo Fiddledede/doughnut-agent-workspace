@@ -105,7 +105,7 @@ const news = (pid, id, text) => { const s = clean(text, 2000); toWin('crew-news'
 // of 2026-11-06: a page every time was more than he wanted); the app types into its tab, as offer_choices answers do
 function tellLead(b) {
   // no question about a page (a regression test 2026-11-07: a choice popped up after he had closed the crew); he ticks "Make a summary page" in the crew panel instead
-  // a hand-over (one task, feature area): check the work once, as in a regression test).length === 1, lead = b.lead || {};
+  const one = tasksOf(b).length === 1, lead = b.lead || {};
   const ok = lead.pty && Terms.typeInto(lead.pty, one
     ? `(The job you handed over, "${b.title}", is done. Read it with the crew tool, look over what was made once and fix only what is clearly wrong, then tell me here in a few short lines what was made and anything you changed.)`
     : `(Every task of the crew "${b.title}" is done, and the crew has finished. Read it with the crew tool, then tell me here in a few short lines what was made and changed. Do not make a summary page or ask about one: I can ask for one from the crew panel.)`);

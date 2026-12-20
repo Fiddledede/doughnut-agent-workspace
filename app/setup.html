@@ -102,7 +102,8 @@
     ['arctic', 'Arctic', { bg: '#dde4eb', text: '#18212c', muted: '#46566a', accent: '#2b6fae', second: '#00897d', dot: '#d97706' }],
     ['high-contrast', 'High contrast', { bg: '#050505', text: '#ffffff', muted: '#d6d6d6', accent: '#ffd60a', second: '#5ec8ff', ok: '#5ee08f', warn: '#ffc53d', bad: '#ff8a80', dot: '#ffd60a' }, true]
   ];
-  const STEPS = ['Where your work lives', 'About you', 'Your agents', 'A look'];   // a look on its own step since a regression test) => document.getElementById(id);
+  const STEPS = ['Where your work lives', 'About you', 'Your agents', 'A look'];
+  const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const lang = (navigator.language || '').split('-')[1] || '';
   const S = { step: 0, folder: '', missing: false, strikes: 0, err: '', agents: null, npm: true, local: null, install: new Set(),

@@ -40,7 +40,8 @@ function paintBusy() {
   if (!busyTick) busyTick = setInterval(paintBusy, 1000);
 }
 // Click the dim area around a pop-up to close it, for pop-ups with nothing to lose (Jump to, Help; Settings has its own):
-// a regression test) {
+// A drag that starts inside the dialog must not dismiss it.
+function closeOnOutside(d) {
   let downOut = false;
   const out = (e) => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
   const down = (e) => { downOut = e.target === d && out(e); }, up = (e) => { if (downOut && e.target === d && out(e)) d.close(); downOut = false; };
