@@ -82,8 +82,9 @@ doughnut.register('resources', (d) => {
   }
   const writeForAgents = () => {
     if (!ready || broken) return;
-    d.agentFiles.write('Catalogue.md', agentText(), ABOUT).catch(() => {});
-    KINDS.forEach(([kind]) => d.agentFiles.write(typeFile(kind), typeText(kind), null).catch(() => {}));   // parts of Catalogue.md: no line of their own in the rules
+    const failed = (err) => { if (ui) ui.status('The agent guide may be out of date. ' + err.message); };
+    d.agentFiles.write('Catalogue.md', agentText(), ABOUT).catch(failed);
+    KINDS.forEach(([kind]) => d.agentFiles.write(typeFile(kind), typeText(kind), null).catch(failed));   // parts of Catalogue.md: no line of their own in the rules
   };
 
   async function load() {

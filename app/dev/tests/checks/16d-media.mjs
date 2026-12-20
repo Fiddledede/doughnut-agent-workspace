@@ -79,10 +79,13 @@ export default async (t) => {
   t.ok('but a program is never started from a card', /Blocked/.test(await p.ev(`$('#toasts').innerText`)) && !JSON.parse(await t.main.ev('JSON.stringify(__kit.opened)')).some((o) => o[0] === 'openPath' && o[1].endsWith('.exe')));
 
   // the PDF window
-  const wins = () => t.main.ev(`JSON.stringify(process.mainModule.require('electron').BrowserWindow.getAllWindows().map((w) => w.webContents.getURL()))`).then(JSON.parse);
-  const before = (await wins()).length;
+  const wins = () => t.main.ev(`JSON.stringify(process.mainModule.require('electron').BrowserWindow.getAllWindows().map((w) => ({ id: w.id, url: w.webContents.getURL() })))`).then(JSON.parse);
+  const before = new Set((await wins()).map((w) => w.id));
   await p.ev(`(() => { const it = state.board.items.find((x) => x.file === ${J(doc.file)}); document.querySelector('.card[data-id="' + it.id + '"] .pdfcard').click(); })(); true`);
-  t.ok('clicking a PDF card opens it in a window of its own', await waitFor(async () => (await wins()).length === before + 1 && (await wins()).some((u) => /kit-doc\.pdf$/.test(u))), J(await wins()));
+  t.ok('clicking a PDF card opens it in a window of its own', await waitFor(async () => {
+    const opened = (await wins()).filter((w) => !before.has(w.id));
+    return opened.length === 1 && /kit-doc\.pdf$/.test(opened[0].url);
+  }, 20000), J({ before: [...before], windows: await wins() }));
   const pdfWin = `process.mainModule.require('electron').BrowserWindow.getAllWindows().find((w) => /kit-doc\\.pdf$/.test(w.webContents.getURL()))`;
   t.ok('that window cannot reach the app (no bridge, sandboxed)', (await t.main.ev(`(() => { const w = ${pdfWin}; const p = w.webContents.getLastWebPreferences(); return !p.preload && p.sandbox === true && p.nodeIntegration === false; })()`)) === true);
   await t.main.ev(`(${pdfWin}).close(); 1`);
