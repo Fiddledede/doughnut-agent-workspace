@@ -94,7 +94,14 @@ export default async (t) => {
     await p.ev(`codeRun(${J(PID)})`);
     for (let i = 0; i < 40 && (await opened()) < 2; i++) await t.sleep(250);
     t.ok('pressing Run yourself opens it in the browser (Open the app when I press Run)', (await opened()) === 2);
-    t.ok('the Run button then offers Open in browser', /^http:\/\/localhost:\d+\/$/.test(await p.ev(`runUrls.get(${J(PID)}) || ''`)));
+    const browserUrl = await t.main.ev(`(global.kitOpened || [])[1] || ''`);
+    let buttonUrl = '';
+    for (let i = 0; i < 40; i++) {
+      buttonUrl = await p.ev(`runUrls.get(${J(PID)}) || ''`);
+      if (buttonUrl && buttonUrl === browserUrl) break;
+      await t.sleep(100);
+    }
+    t.ok('the Run button then offers Open in browser', /^http:\/\/localhost:\d+\/$/.test(buttonUrl) && buttonUrl === browserUrl, J({ browserUrl, buttonUrl }));
     // making another project a code project always asks
     const P2 = path.join(t.ROOT, 'Project files', 'second-project', 'project.json'), keep2 = fs.readFileSync(P2, 'utf8');
     try {

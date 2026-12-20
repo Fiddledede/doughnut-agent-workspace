@@ -200,9 +200,20 @@ function runData(id, d) {
   r.out += d; if (r.out.length > RUN_KEEP * 2) r.out = r.out.slice(-RUN_KEEP);
   if (r.url) return;
   r.tail = (r.tail + d).slice(-4000);   // the address can arrive split over two pieces of output
-  const m = LOCAL_URL.exec(r.tail.replace(ANSI, ''));
+  clearTimeout(r.urlTimer);
+  const text = r.tail.replace(ANSI, '');
+  const m = LOCAL_URL.exec(text);
   if (!m) return;
-  r.url = m[0].replace(/[.,;)\]]+$/, '').replace('0.0.0.0', 'localhost'); r.tail = '';
+  // A terminal can split the port or URL path across two reads. Wait briefly
+  // for a delimiter before accepting an address at the end of a chunk.
+  if (m.index + m[0].length === text.length) {
+    r.urlTimer = setTimeout(() => { if (runs.get(id) === r && !r.url) publishRunUrl(r, m[0]); }, 150);
+    return;
+  }
+  publishRunUrl(r, m[0]);
+}
+function publishRunUrl(r, address) {
+  r.url = address.replace(/[.,;)\]]+$/, '').replace('0.0.0.0', 'localhost'); r.tail = '';
   if (r.open && setting('codeOpenRun', true)) module.exports.openUrl(r.url);   // through the export, so the test kit can stand in for the browser
   toWin('code-run-url', r.pid, r.url);
 }
@@ -212,6 +223,7 @@ async function rerun(id, cmd, open) {
   const proc = require('./terminals').ptys.get(Number(id)), r = runs.get(Number(id));
   if (!proc || !r) return false;
   await stopRun(proc);
+  clearTimeout(r.urlTimer);
   Object.assign(r, { out: '', url: '', tail: '', open: !!open });
   proc.write(cmd + '\r');
   return true;
