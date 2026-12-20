@@ -11,8 +11,9 @@ permissions:
 
 jobs:
   release:
+    if: github.repository == 'Fiddledede/doughnut-agent-workspace'
     runs-on: windows-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     defaults:
       run:
         shell: pwsh
@@ -23,7 +24,6 @@ jobs:
       SIGNPATH_SIGNING_POLICY_SLUG: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
       SIGNPATH_ARTIFACT_CONFIGURATION_SLUG: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
       SIGNPATH_PUBLISHER_NAME: ${{ vars.SIGNPATH_PUBLISHER_NAME }}
-      SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
     steps:
       - name: Check out the release source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -36,21 +36,24 @@ jobs:
           node-version: 22
 
       - name: Check release settings and tag
+        env:
+          HAS_SIGNPATH_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
         run: |
           $version = node -p "require('./package.json').version"
-          if ($env:GITHUB_REF_NAME -ne "v$version") { throw "Tag $env:GITHUB_REF_NAME does not match app version $version." }
-          foreach ($name in @('SIGNPATH_ORGANIZATION_ID', 'SIGNPATH_PROJECT_SLUG', 'SIGNPATH_SIGNING_POLICY_SLUG', 'SIGNPATH_ARTIFACT_CONFIGURATION_SLUG', 'SIGNPATH_PUBLISHER_NAME', 'SIGNPATH_API_TOKEN')) {
+          if ($version -notmatch '^\d+\.\d+\.\d+$' -or $env:GITHUB_REF_NAME -cne "v$version") { throw "Tag $env:GITHUB_REF_NAME does not match a stable app version $version." }
+          if ($env:HAS_SIGNPATH_TOKEN -ne 'true') { throw 'Configure the SignPath API token before release.' }
+          foreach ($name in @('SIGNPATH_ORGANIZATION_ID', 'SIGNPATH_PROJECT_SLUG', 'SIGNPATH_SIGNING_POLICY_SLUG', 'SIGNPATH_ARTIFACT_CONFIGURATION_SLUG', 'SIGNPATH_PUBLISHER_NAME')) {
             if ([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name))) { throw "Configure $name before creating a signed release." }
           }
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Run app checks
-        run: npm test
-
       - name: Lint source
         run: npm run lint
+
+      - name: Run app checks
+        run: npm test
 
       - name: Prepare signed build configuration
         env:
@@ -60,11 +63,15 @@ jobs:
       - name: Build the Windows installer
         run: npm run dist -- --config dist/signpath-build.json
 
+      - name: Confirm the installed app will verify its publisher
+        env:
+          DOUGHNUT_SIGNPATH_PUBLISHER_NAME: ${{ vars.SIGNPATH_PUBLISHER_NAME }}
+        run: node dev/prepare-signing-config.mjs --verify-packed
+
       - name: Upload the unsigned installer to GitHub Actions
         id: unsigned
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: doughnut-windows-installer
           path: app/dist/Doughnut-Workspace-Setup-*.exe
           archive: false
           if-no-files-found: error
@@ -81,6 +88,7 @@ jobs:
           github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
           github-token: ${{ github.token }}
           wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
           output-artifact-directory: ${{ github.workspace }}/app/dist/signed
           skip-decompress: true
 
@@ -92,9 +100,9 @@ jobs:
           $name = "Doughnut-Workspace-Setup-$version.exe"
           $installer = Join-Path 'dist/signed' $name
           if (!(Test-Path -LiteralPath $installer -PathType Leaf)) { throw "SignPath did not return $name." }
-          $signature = Get-AuthenticodeSignature -FilePath $installer
+          $signature = Get-AuthenticodeSignature -LiteralPath $installer
           if ($signature.Status -ne 'Valid') { throw "Signed installer has Authenticode status $($signature.Status)." }
-          if (!$signature.SignerCertificate.Subject.Contains($env:DOUGHNUT_SIGNPATH_PUBLISHER_NAME, [StringComparison]::OrdinalIgnoreCase)) { throw 'The signed installer publisher does not match the configured SignPath certificate subject.' }
+          if ($signature.SignerCertificate.Subject -cne $env:DOUGHNUT_SIGNPATH_PUBLISHER_NAME) { throw 'The signed installer publisher does not match the configured SignPath certificate subject.' }
           node dev/make-update-manifest.mjs $installer dist/latest.yml
 
       - name: Publish signed release assets
@@ -107,14 +115,14 @@ jobs:
           $installer = "dist/signed/Doughnut-Workspace-Setup-$version.exe"
           $blockmap = "$installer.blockmap"
           $manifest = 'dist/latest.yml'
-          gh release view $tag --repo $repo *> $null
-          if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag $installer $blockmap $manifest --clobber --repo $repo
-          } else {
-            $generated = gh api --method POST "repos/$repo/releases/generate-notes" -f "tag_name=$tag" -f 'target_commitish=main' --jq '.body'
-            $notes = "## Code signing policy`n`n[Read the Code signing policy](https://github.com/$repo/blob/main/CODE_SIGNING_POLICY.md#code-signing-policy).`n`n$($generated -join "`n")"
-            $notesPath = Join-Path $env:RUNNER_TEMP 'doughnut-release-notes.md'
-            Set-Content -LiteralPath $notesPath -Value $notes -Encoding utf8
-            gh release create $tag $installer $blockmap $manifest --title "Doughnut Workspace $version" --notes-file $notesPath --repo $repo
-          }
+          $notes = @"
+          Doughnut Workspace keeps projects, boards, pages and agent conversations together on Windows.
+
+          Download **Doughnut-Workspace-Setup-$version.exe** below. Close Doughnut and run the installer over your current copy. Your projects stay in your workspace folder. The other files are for in-app updates.
+
+          [Code signing policy](https://github.com/$repo/blob/$tag/CODE_SIGNING_POLICY.md)
+          "@
+          $notesPath = Join-Path $env:RUNNER_TEMP 'doughnut-release-notes.md'
+          Set-Content -LiteralPath $notesPath -Value $notes -Encoding utf8
+          gh release create $tag $installer $blockmap $manifest --verify-tag --title "Doughnut Workspace $version" --notes-file $notesPath --repo $repo
           if ($LASTEXITCODE -ne 0) { throw 'GitHub release publishing failed.' }

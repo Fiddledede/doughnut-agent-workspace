@@ -2,9 +2,11 @@
 
 ## Current status
 
-Doughnut Workspace is preparing an application for SignPath Foundation. The signing account, certificate subject, and release workflow settings are not configured yet. Existing installers remain unsigned, and the app only offers in-app installation when a build contains the expected Authenticode publisher.
+Doughnut Workspace is preparing an application for SignPath Foundation. The signing account, certificate subject, and release workflow settings are not configured yet. There is no public Windows installer yet, and the app only offers in-app installation when a build contains the expected Authenticode publisher.
 
-If accepted, releases will use free code signing provided by SignPath.io, certificate by SignPath Foundation. The certificate identifies SignPath Foundation as the publisher.
+The following attribution applies once the project is accepted and signing is active.
+
+> Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
 
 ## Roles
 
@@ -18,4 +20,6 @@ Before signing is enabled, every project member must use MFA on GitHub and SignP
 
 ## Privacy
 
-Doughnut Workspace does not collect analytics or telemetry. This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. The app contacts services for functions people choose, such as release checks, downloads, account connections, and agent requests.
+Doughnut Workspace stores projects locally. It does not send project contents to an analytics service. When update checks are enabled, Doughnut contacts GitHub for version information. Official add-on downloads also use GitHub. These requests expose connection details such as your IP address to [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+
+Agent version checks can contact the npm registry. Agents, connected accounts and add-ons you choose can send requests and content to their providers. Review the provider's privacy policy before sharing project files or prompts. The provider depends on the agent, model and account you select.

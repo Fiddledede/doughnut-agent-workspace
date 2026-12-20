@@ -4,7 +4,9 @@ Doughnut Workspace is a free, open-source Windows desktop workspace for projects
 
 ## Download
 
-Get the latest Windows installer and official add-ons from [Doughnut Workspace releases](https://github.com/Fiddledede/doughnut-agent-workspace/releases).
+**The Windows installer for 1.0 is pending code signing.** [Releases](https://github.com/Fiddledede/doughnut-agent-workspace/releases) currently contains add-ons only. When 1.0 is available, open the **Doughnut Workspace 1.0.0** release and choose **Doughnut-Workspace-Setup-1.0.0.exe** under Assets.
+
+Close Doughnut before running the installer. If you use 0.9, install over it once to keep your existing workspace. Later signed updates can be installed from **Settings → About**. To uninstall, use Windows **Settings → Apps → Installed apps**. Your workspace remains on disk.
 
 ## Source
 

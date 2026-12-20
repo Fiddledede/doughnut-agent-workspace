@@ -78,7 +78,8 @@
     "@xterm/xterm": "^6.0.0",
     "diff": "9.0.0",
     "node-pty": "^1.1.0",
-    "electron-updater": "6.8.12"
+    "electron-updater": "6.8.12",
+    "js-yaml": "4.3.2"
   },
   "overrides": {
     "electron-updater": {
@@ -91,8 +92,7 @@
     "electron-builder": "^26.15.3",
     "eslint": "10.12.0",
     "globals": "17.13.0",
-    "app-builder-lib": "26.15.3",
-    "js-yaml": "4.3.2"
+    "app-builder-lib": "26.15.3"
   },
   "license": "MIT",
   "author": "Fiddledede"

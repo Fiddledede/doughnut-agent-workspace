@@ -2,6 +2,9 @@
 // The downloaded NSIS installer is installed on the next normal app quit, preserving the separate AppData workspace.
 const { app, ipcMain, net } = require('electron');
 const fs = require('fs');
+const yaml = require('js-yaml');
+const { createHash } = require('crypto');
+const runFile = require('util').promisify(require('child_process').execFile);
 const path = require('path');
 const { autoUpdater } = require('electron-updater');
 const { readJson, writeJson, toWin } = require('./util');
@@ -14,6 +17,8 @@ const clean = (v) => String(v || '').replace(/^v/i, '').trim();
 const releaseTag = (v) => /^v?\d+\.\d+\.\d+$/.test(String(v || ''));
 
 autoUpdater.autoDownload = false;
+autoUpdater.disableWebInstaller = true;
+let verified = null;
 autoUpdater.autoInstallOnAppQuit = true;
 
 let updaterState = { status: 'idle' };
@@ -28,26 +33,43 @@ function setUpdaterState(next) {
 
 function configuredPublishers() {
   try {
-    const text = fs.readFileSync(path.join(process.resourcesPath, 'app-update.yml'), 'utf8');
-    const lines = text.split(/\r?\n/), i = lines.findIndex((line) => /^publisherName\s*:/.test(line));
-    if (i < 0) return [];
-    const inline = lines[i].replace(/^publisherName\s*:\s*/, '').trim();
-    let values = [];
-    if (inline && inline !== '[]' && !/^(null|~)$/i.test(inline)) {
-      if (inline.startsWith('[') && inline.endsWith(']')) values = inline.slice(1, -1).split(',');
-      else values = [inline];
-    } else if (!inline) {
-      for (let n = i + 1; n < lines.length; n++) {
-        const line = lines[n];
-        if (!line.trim()) continue;
-        if (!/^\s/.test(line)) break;
-        const item = line.match(/^\s+-\s*(.*?)\s*$/);
-        if (item) values.push(item[1]);
-      }
-    }
-    return values.map((value) => String(value).trim().replace(/^(["'])(.*)\1$/, '$2')).filter((value) => value && !/^(null|~)$/i.test(value));
+    const config = yaml.load(fs.readFileSync(path.join(process.resourcesPath, 'app-update.yml'), 'utf8'));
+    const names = [].concat(config.publisherName);
+    return names.length === 1 && typeof names[0] === 'string' && /^CN=.+,/i.test(names[0]) ? names : [];
   } catch { return []; }
 }
+
+// The updater may reuse a cached installer. Check the actual file even on a cache hit.
+// Pass file and subject as data, so PowerShell never interprets them as commands.
+async function verifyInstaller(file, subject, sha512) {
+  const command = [
+    "$ErrorActionPreference = 'Stop'",
+    '$signature = Get-AuthenticodeSignature -LiteralPath $env:DOUGHNUT_INSTALLER',
+    "if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -cne $env:DOUGHNUT_SUBJECT) { exit 1 }",
+    "if ((Get-FileHash -LiteralPath $env:DOUGHNUT_INSTALLER -Algorithm SHA512).Hash -ne $env:DOUGHNUT_HASH) { exit 1 }",
+  ].join('; ');
+  const shell = path.join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+  await runFile(shell, ['-NoProfile', '-NonInteractive', '-Command', command], {
+    windowsHide: true, timeout: 60000,
+    env: { ...process.env, DOUGHNUT_INSTALLER: file, DOUGHNUT_SUBJECT: subject, DOUGHNUT_HASH: Buffer.from(sha512, 'base64').toString('hex') },
+  });
+}
+
+// Run before electron-updater's quit handler. A failed or unfinished check must
+// never schedule an install. Recheck the verified bytes in case the cache changed.
+app.on('quit', () => {
+  autoUpdater.autoInstallOnAppQuit = false;
+  if (!verified || updaterState.status !== 'downloaded') return;
+  let fd;
+  try {
+    fd = fs.openSync(verified.file, 'r');
+    const hash = createHash('sha512'), buffer = Buffer.alloc(1024 * 1024);
+    let size;
+    while ((size = fs.readSync(fd, buffer, 0, buffer.length, null)) > 0) hash.update(buffer.subarray(0, size));
+    autoUpdater.autoInstallOnAppQuit = hash.digest('base64') === verified.sha512;
+  } catch { /* Missing or unreadable installer: leave installation disabled. */ }
+  finally { if (fd !== undefined) fs.closeSync(fd); }
+});
 
 function installAvailability() {
   if (process.platform !== 'win32') return { installReady: false, installMessage: 'In-app updates are available in the installed Windows app.' };
@@ -88,6 +110,7 @@ ipcMain.handle('update-start', async (e, on) => { if (!on) return null; const s 
 
 async function installUpdate() {
   if (installPromise) return installPromise;
+  if (verified) return updaterState;
   installPromise = (async () => {
     try {
       const availability = installAvailability();
@@ -100,15 +123,25 @@ async function installUpdate() {
       const url = `https://github.com/${RELEASES}/releases/download/${encodeURIComponent(s.latest.tag)}/`;
       requestedVersion = s.latest.version;
       // Pin this request to the app's exact numeric release tag; add-on releases share this GitHub repository.
-      // Passing publisherName keeps electron-updater's Authenticode check active for this generic feed.
-      autoUpdater.setFeedURL({ provider: 'generic', url, publisherName: publishers });
+      if (!publishers.length) throw new Error('Missing publisher configuration.');
+      autoUpdater.setFeedURL({ provider: 'generic', url, useMultipleRangeRequest: false });
       const result = await autoUpdater.checkForUpdates();
       const info = result && result.updateInfo;
       if (!info || clean(info.version) !== requestedVersion) return setUpdaterState({ status: 'error', version: requestedVersion, message: 'The release metadata did not match the selected app version.' });
+      const name = 'Doughnut-Workspace-Setup-' + requestedVersion + '.exe';
+      const asset = Array.isArray(info.files) && info.files.length === 1 && info.files[0];
+      if (!asset || asset.url !== name || !/^[A-Za-z0-9+/]{86}==$/.test(asset.sha512) || info.packages) {
+        throw new Error('Unexpected installer metadata for this version.');
+      }
       setUpdaterState({ status: 'downloading', version: requestedVersion, percent: 0, message: `Downloading version ${requestedVersion}…` });
-      await autoUpdater.downloadUpdate();
-      // The updater's update-downloaded event performs the state transition; no forced quit or immediate installer run.
-      return updaterState;
+      const [file] = await autoUpdater.downloadUpdate();
+      if (!file || path.basename(file) !== name) throw new Error('Unexpected installer file.');
+      setUpdaterState({ status: 'checking', message: 'Verifying the Windows installer…' });
+      try { await verifyInstaller(file, publishers[0], asset.sha512); }
+      catch { throw new Error('Windows could not confirm the installer signature, publisher and file hash.'); }
+      verified = { file, sha512: asset.sha512 };
+      return setUpdaterState({ status: 'downloaded', version: requestedVersion, percent: 100,
+        message: `Version ${requestedVersion} is ready. It will install when you close Doughnut.` });
     } catch (err) {
       const message = String(err && err.message || err).replace(/[\r\n]+/g, ' ').slice(0, 300);
       return setUpdaterState({ status: 'error', version: requestedVersion, message: 'The update could not be downloaded or its signature could not be verified: ' + message });
@@ -123,10 +156,6 @@ autoUpdater.on('download-progress', (progress) => setUpdaterState({
   status: 'downloading', version: requestedVersion,
   percent: Math.max(0, Math.min(100, Math.round(Number(progress && progress.percent) || 0))),
   message: `Downloading version ${requestedVersion}…`,
-}));
-autoUpdater.on('update-downloaded', (info) => setUpdaterState({
-  status: 'downloaded', version: clean(info && info.version) || requestedVersion,
-  percent: 100, message: `Version ${clean(info && info.version) || requestedVersion} is ready. It will install when you close Doughnut.`,
 }));
 autoUpdater.on('error', (err) => {
   if (updaterState.status === 'idle') return;
