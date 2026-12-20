@@ -28,6 +28,8 @@ export default async (t) => {
   const sh = await api(`ptyCreate({ cols: 100, rows: 30, pid: 'sample-project' })`);
   t.ok('pty-create: a PowerShell terminal starts in Agent files', sh.id > 0 && sh.cwd === AF && sh.project === 'Sample Project', J(sh));
   t.ok('its session file names the project and its folder', /^Project: Sample Project\r?\nFolder: \.\.\/Project files\/sample-project/.test(fs.readFileSync(sess(sh.id), 'utf8')));
+  // Wait for the initial PowerShell prompt before typing on a cold Windows runner.
+  await waitFor(() => p.ev(`(window.__kitPty[${sh.id}] || '').includes('Agent files>')`));
   await p.ev(`window.api.ptyWrite(${sh.id}, 'echo ("kit-" + (40 + 2))\\r'); true`);
   t.ok('pty-write and pty-data: a typed command runs and its answer comes back', await waitFor(() => p.ev(`(window.__kitPty[${sh.id}] || '').includes('kit-42')`)), (await p.ev(`(window.__kitPty[${sh.id}] || '').slice(-300)`)));
   await p.ev(`window.api.ptyResize(${sh.id}, 120, 40); true`);

@@ -75,8 +75,22 @@ async function launchHelper(h) {
   forkHelper(h);
   const r = await h.ready;
   if (r.error) { h.broken = true; h.startError = true; h.reason = r.error; stopHelper(h); logProblem('Plugins', `${l.name} did not start: ${r.error}`); return false; }
-  const taken = new Set([...McpTools.MCP_TOOLS.map((t) => t.name), ...[...helpers.values()].filter((x) => x !== h).flatMap((x) => x.tools.map((t) => t.name))]);
-  h.tools = r.tools.filter((t) => { if (!taken.has(t.name)) return true; logProblem('Plugins', `${l.name}: its tool "${t.name}" was left out, because another tool already has that name.`); return false; });
+  // A bundled tool keeps its name even when enabled after a faster add-on.
+  const taken = new Set(McpTools.MCP_TOOLS.map((t) => t.name));
+  const accept = (owner, tool) => {
+    if (!taken.has(tool.name)) { taken.add(tool.name); return true; }
+    logProblem('Plugins', `${owner.name}: its tool "${tool.name}" was left out, because another tool already has that name.`);
+    return false;
+  };
+  for (const other of helpers.values()) {
+    if (other !== h && (l.addon || !other.label.addon)) for (const tool of other.tools) taken.add(tool.name);
+  }
+  h.tools = r.tools.filter((tool) => accept(l, tool));
+  if (!l.addon) {
+    for (const other of helpers.values()) {
+      if (other.label.addon) other.tools = other.tools.filter((tool) => accept(other.label, tool));
+    }
+  }
   h.started = true; toWin('plugin-status-changed');
   return true;
 }
@@ -90,8 +104,12 @@ async function startHelpers() {
     const h = newHelper(l);
     helpers.set(l.id, h);
     waits.set(l.id, (async () => {
+      // Only wait for earlier helpers in dependency order. A later one may depend on us.
+      const bundled = l.addon ? plugins.filter((p) => !p.addon && waits.has(p.id)).map((p) => waits.get(p.id)) : [];
       const needs = await Promise.all(l.needs.map((n) => waits.get(n) || Promise.resolve(true)));
       if (l.blocked || needs.includes(false)) { h.broken = true; h.reason = l.blocked || 'a plugin it needs could not start'; return false; }   // the screen reports these
+      // Resolve bundled names first so an add-on cannot briefly expose a conflicting tool.
+      if (bundled.length) await Promise.all(bundled);
       return launchHelper(h);
     })());
   }
