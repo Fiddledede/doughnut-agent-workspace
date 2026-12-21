@@ -1,6 +1,8 @@
 # Doughnut Workspace update signing
 
-Doughnut uses an Ed25519 public key embedded in the installed app. Windows may show **Unknown publisher** because the installer has no Authenticode certificate. For the first install use the [official release](https://github.com/Fiddledede/doughnut-agent-workspace/releases) and trusted source for verification.
+Doughnut verifies updates with an Ed25519 public key embedded in the installed app. The Windows installer has no Authenticode certificate, so Windows may show **Unknown publisher**. The project signature protects the update process. For a first installation, build from trusted source or independently verify the installer using a trusted copy of the public key.
+
+Version 1.0.0 was built for local use. It has no public installer. A future update can reach an installed 1.0.0 copy without publishing 1.0.0 first.
 
 When you choose **Install update**, Doughnut checks the signature in `latest.yml` over the app identity, version, filename, byte count and SHA-512 digest. It verifies the full installer after download or cache reuse and rechecks the bytes on normal quit. Invalid signatures and changed files prevent installation.
 
@@ -10,9 +12,10 @@ With Node.js 22 or newer and trusted source for that release, put the installer 
 
 ## Maintainer release steps
 
-1. Check the version and Windows CI results on the intended release commit. From the public source's `app/` directory run `npm ci` and `npm run dist`.
-2. Review the installer. On the signing account run `node dev/make-update-manifest.mjs sign` and then `node dev/make-update-manifest.mjs verify`. Rebuilding the installer requires signing again.
-3. Stage only the versioned setup executable and matching `latest.yml` in a draft release tagged `v<version>` at the reviewed commit. Verify the staged files before publication. GitHub Actions checks the public downloads after publication.
+1. Check the Windows CI results and set a higher stable version in the package and lockfile before building a new release. From the application directory, run `npm ci` and `npm run dist`.
+2. Review the installer. On the signing account run `node dev/make-update-manifest.mjs sign` and then `node dev/make-update-manifest.mjs verify`. Sign again after any rebuild. Keep the setup EXE and `latest.yml` together.
+3. For a local build, stop here. Close Doughnut before running a verified installer over the current copy. A local folder or a source push cannot trigger an in-app update.
+4. For a future public release, attach the versioned setup executable and matching `latest.yml` to a draft tagged `v<version>` at the reviewed commit. Verify the staged files before publishing a stable release. GitHub Actions checks the public downloads after publication.
 
 The maintainer signs locally. The private key stays outside the repository, app and GitHub Actions. Windows DPAPI protects it for the signing account. Programs running under that account may be able to use the key. If the key is lost, users must manually install a new trusted release unless a replacement key was introduced in an earlier signed update.
 
