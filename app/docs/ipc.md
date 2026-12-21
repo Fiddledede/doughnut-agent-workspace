@@ -205,7 +205,7 @@ Made by `node dev/make-ipc-table.mjs` from the code (audit A6, 2026-10-20); the 
 | `tools-switch-many` | main/tools.js | main window | names looked up |
 | `watch-tools` | main/tools.js | main window | nothing sent |
 | `update-check` | main/updates.js | main window | a yes or no (check now even if checked today); only reads GitHub releases of the public releases repository |
-| `update-install` | main/updates.js | main window | nothing sent; fetches the selected app release only after the person clicks; requires a packaged Windows build with an Authenticode publisher configured |
+| `update-install` | main/updates.js | main window | nothing sent; fetches the selected app release only after the person clicks; requires a packaged Windows build and verifies the signed manifest and installer against the bundled Doughnut public key |
 | `update-start` | main/updates.js | main window | whether the person has the check on |
 | `update-state` | main/updates.js | main window | nothing sent; current in-app update download state only |
 | `usage-list` | main/usage.js | main window | a time; only reads workspace/usage.json |

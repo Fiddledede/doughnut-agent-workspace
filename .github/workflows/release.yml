@@ -1,129 +1,37 @@
-name: Signed Windows release
+name: Verify published Windows update
 
 on:
-  push:
-    tags:
-      - 'v*.*.*'
+  release:
+    types: [published]
 
 permissions:
-  actions: read
-  contents: write
+  contents: read
 
 jobs:
-  release:
-    if: github.repository == 'Fiddledede/doughnut-agent-workspace'
+  verify:
+    if: github.repository == 'Fiddledede/doughnut-agent-workspace' && startsWith(github.event.release.tag_name, 'v') && !github.event.release.prerelease
     runs-on: windows-latest
-    timeout-minutes: 120
-    defaults:
-      run:
-        shell: pwsh
-        working-directory: app
-    env:
-      SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-      SIGNPATH_PROJECT_SLUG: ${{ vars.SIGNPATH_PROJECT_SLUG }}
-      SIGNPATH_SIGNING_POLICY_SLUG: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
-      SIGNPATH_ARTIFACT_CONFIGURATION_SLUG: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
-      SIGNPATH_PUBLISHER_NAME: ${{ vars.SIGNPATH_PUBLISHER_NAME }}
+    timeout-minutes: 10
     steps:
-      - name: Check out the release source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out tagged source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-
       - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: 22
-
-      - name: Check release settings and tag
+      - name: Verify the public installer against the Doughnut update key
+        shell: pwsh
+        working-directory: app
         env:
-          HAS_SIGNPATH_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           $version = node -p "require('./package.json').version"
-          if ($version -notmatch '^\d+\.\d+\.\d+$' -or $env:GITHUB_REF_NAME -cne "v$version") { throw "Tag $env:GITHUB_REF_NAME does not match a stable app version $version." }
-          if ($env:HAS_SIGNPATH_TOKEN -ne 'true') { throw 'Configure the SignPath API token before release.' }
-          foreach ($name in @('SIGNPATH_ORGANIZATION_ID', 'SIGNPATH_PROJECT_SLUG', 'SIGNPATH_SIGNING_POLICY_SLUG', 'SIGNPATH_ARTIFACT_CONFIGURATION_SLUG', 'SIGNPATH_PUBLISHER_NAME')) {
-            if ([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name))) { throw "Configure $name before creating a signed release." }
+          if ($version -notmatch '^\d+\.\d+\.\d+$' -or $env:RELEASE_TAG -cne "v$version") { throw 'Unexpected release version.' }
+          New-Item -ItemType Directory -Path dist | Out-Null
+          foreach ($file in "Doughnut-Workspace-Setup-$version.exe", "latest.yml") {
+            $url = "https://github.com/Fiddledede/doughnut-agent-workspace/releases/download/v$version/$file"
+            Invoke-WebRequest -Uri $url -OutFile "dist/$file" -MaximumRetryCount 3 -RetryIntervalSec 10
           }
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Lint source
-        run: npm run lint
-
-      - name: Run app checks
-        run: ./dev/ci-windows.ps1
-
-      - name: Prepare signed build configuration
-        env:
-          DOUGHNUT_SIGNPATH_PUBLISHER_NAME: ${{ vars.SIGNPATH_PUBLISHER_NAME }}
-        run: node dev/prepare-signing-config.mjs
-
-      - name: Build the Windows installer
-        run: npm run dist -- --config dist/signpath-build.json
-
-      - name: Confirm the installed app will verify its publisher
-        env:
-          DOUGHNUT_SIGNPATH_PUBLISHER_NAME: ${{ vars.SIGNPATH_PUBLISHER_NAME }}
-        run: node dev/prepare-signing-config.mjs --verify-packed
-
-      - name: Upload the unsigned installer to GitHub Actions
-        id: unsigned
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          path: app/dist/Doughnut-Workspace-Setup-*.exe
-          archive: false
-          retention-days: 1
-          if-no-files-found: error
-
-      - name: Submit installer to SignPath
-        id: signing
-        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
-          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
-          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
-          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
-          github-token: ${{ github.token }}
-          wait-for-completion: true
-          wait-for-completion-timeout-in-seconds: 3600
-          output-artifact-directory: ${{ github.workspace }}/app/dist/signed
-          skip-decompress: true
-
-      - name: Verify the signed installer and make fresh update metadata
-        env:
-          DOUGHNUT_SIGNPATH_PUBLISHER_NAME: ${{ vars.SIGNPATH_PUBLISHER_NAME }}
-        run: |
-          $version = node -p "require('./package.json').version"
-          $name = "Doughnut-Workspace-Setup-$version.exe"
-          $installer = Join-Path 'dist/signed' $name
-          if (!(Test-Path -LiteralPath $installer -PathType Leaf)) { throw "SignPath did not return $name." }
-          $signature = Get-AuthenticodeSignature -LiteralPath $installer
-          if ($signature.Status -ne 'Valid') { throw "Signed installer has Authenticode status $($signature.Status)." }
-          if ($signature.SignerCertificate.Subject -cne $env:DOUGHNUT_SIGNPATH_PUBLISHER_NAME) { throw 'The signed installer publisher does not match the configured SignPath certificate subject.' }
-          node dev/make-update-manifest.mjs $installer dist/latest.yml
-
-      - name: Stage signed assets in a draft release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $repo = 'Fiddledede/doughnut-agent-workspace'
-          $tag = $env:GITHUB_REF_NAME
-          $version = node -p "require('./package.json').version"
-          $installer = "dist/signed/Doughnut-Workspace-Setup-$version.exe"
-          $blockmap = "$installer.blockmap"
-          $manifest = 'dist/latest.yml'
-          $notes = @"
-          Doughnut Workspace keeps projects, boards, pages and agent conversations together on Windows.
-
-          Download **Doughnut-Workspace-Setup-$version.exe** below. Close Doughnut and run the installer over your current copy. Your projects stay in your workspace folder. The other files are for in-app updates.
-
-          [Code signing policy](https://github.com/$repo/blob/$tag/CODE_SIGNING_POLICY.md)
-          "@
-          $notesPath = Join-Path $env:RUNNER_TEMP 'doughnut-release-notes.md'
-          Set-Content -LiteralPath $notesPath -Value $notes -Encoding utf8
-          gh release create $tag $installer $blockmap $manifest --verify-tag --draft --title "Doughnut Workspace $version" --notes-file $notesPath --repo $repo
-          if ($LASTEXITCODE -ne 0) { throw 'GitHub release draft creation failed.' }
+          node dev/make-update-manifest.mjs verify

@@ -1,22 +1,20 @@
-# Code signing policy
+# Doughnut Workspace update signing
 
-## Current status
+Doughnut uses an Ed25519 public key embedded in the installed app. Windows may show **Unknown publisher** because the installer has no Authenticode certificate. For the first install use the [official release](https://github.com/Fiddledede/doughnut-agent-workspace/releases) and trusted source for verification.
 
-Doughnut Workspace is preparing an application for SignPath Foundation. The signing account, certificate subject, and release workflow settings are not configured yet. There is no public Windows installer yet, and the app only offers in-app installation when a build contains the expected Authenticode publisher.
+When you choose **Install update**, Doughnut checks the signature in `latest.yml` over the app identity, version, filename, byte count and SHA-512 digest. It verifies the full installer after download or cache reuse and rechecks the bytes on normal quit. Invalid signatures and changed files prevent installation.
 
-The following attribution applies once the project is accepted and signing is active.
+## Verify a download
 
-> Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+With Node.js 22 or newer and trusted source for that release, put the installer and `latest.yml` in `app/dist/`. From `app/` run `node dev/make-update-manifest.mjs verify`. Verification uses the [public key](app/main/update-key.pem) in that checkout. A key obtained from the same untrusted download cannot independently establish its origin.
 
-## Roles
+## Maintainer release steps
 
-- **Authors and committers:** [Fiddledede](https://github.com/Fiddledede), the repository owner and project maintainer.
-- **Reviewers:** Fiddledede reviews changes proposed by contributors who do not have commit access before they are merged.
-- **Signing approver:** Fiddledede reviews the tagged source and approves each SignPath signing request.
+1. Check the version and Windows CI results on the intended release commit. From the public source's `app/` directory run `npm ci` and `npm run dist`.
+2. Review the installer. On the signing account run `node dev/make-update-manifest.mjs sign` and then `node dev/make-update-manifest.mjs verify`. Rebuilding the installer requires signing again.
+3. Stage only the versioned setup executable and matching `latest.yml` in a draft release tagged `v<version>` at the reviewed commit. Verify the staged files before publication. GitHub Actions checks the public downloads after publication.
 
-## Release checks
-
-Before signing is enabled, every project member must use MFA on GitHub and SignPath. Releases are built from a version-matched `v<major>.<minor>.<patch>` tag on a GitHub-hosted Windows runner. The workflow runs the app checks and lint, submits the installer to SignPath, waits for manual approval, verifies the returned Authenticode signature, then generates update metadata from the signed installer and stages the files in a GitHub release draft. The maintainer checks the signed installer and upgrade path before publishing the draft.
+The maintainer signs locally. The private key stays outside the repository, app and GitHub Actions. Windows DPAPI protects it for the signing account. Programs running under that account may be able to use the key. If the key is lost, users must manually install a new trusted release unless a replacement key was introduced in an earlier signed update.
 
 ## Privacy
 
