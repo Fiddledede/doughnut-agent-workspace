@@ -5,6 +5,8 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
+    "pretrial-pack": "node -e \"require('electron')\"",
+    "predist": "node -e \"require('electron')\"",
     "trial-pack": "electron-builder --dir --publish never",
     "test": "node dev/tests/run.mjs",
     "lint": "eslint .",
@@ -77,9 +79,8 @@
     "@xterm/addon-fit": "^0.11.0",
     "@xterm/xterm": "^6.0.0",
     "diff": "9.0.0",
-    "node-pty": "^1.1.0",
     "electron-updater": "6.8.12",
-    "js-yaml": "4.3.2"
+    "node-pty": "^1.1.0"
   },
   "overrides": {
     "electron-updater": {
@@ -91,8 +92,7 @@
     "electron": "^44.7.2",
     "electron-builder": "^26.15.3",
     "eslint": "10.12.0",
-    "globals": "17.13.0",
-    "app-builder-lib": "26.15.3"
+    "globals": "17.13.0"
   },
   "license": "MIT",
   "author": "Fiddledede"
