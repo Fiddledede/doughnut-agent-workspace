@@ -61,7 +61,9 @@ async function check(force) {
       const got = await r.json(), j = (Array.isArray(got) ? got : [got]).find((x) => x && !x.draft && !x.prerelease && releaseTag(x.tag_name));
       if (j) {
         const tag = String(j.tag_name), notes = String(j.body || '').slice(0, 4000);
-        latest = { version: clean(tag), tag, url: `https://github.com/${RELEASES}/releases/tag/${tag}`, notes, date: String(j.published_at || '') };
+        const page = `https://github.com/${RELEASES}/releases/tag/${tag}`;
+        const url = j.html_url === page ? page : `https://github.com/${RELEASES}/releases/latest`;
+        latest = { version: clean(tag), tag, url, notes, date: String(j.published_at || '') };
       }
     }
   } catch (err) { error = 'No connection (' + String(err && err.message || err).slice(0, 120) + ')'; }
